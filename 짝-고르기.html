@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주 형태 × 특성 짝 고르기 — AIMagician T2B-2c</title>
+<style>
+:root {
+  --bg: #f5f6f8; --panel: #ffffff; --ink: #1d2330; --muted: #667085; --line: #e3e6ec; --line-strong: #cfd4dc;
+  --accent: #3b5bdb; --accent-soft: #e8edff; --head: #eef0f4;
+  --allow: #1f8a4c; --allow-bg: #e2f3e9; --hold: #a86300; --hold-bg: #fff0d4; --deny: #c0392b; --deny-bg: #fbe4e1;
+  --hatch: #eceef2;
+  font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161b; --panel: #1c1f26; --ink: #e7e9ee; --muted: #9aa3b2; --line: #2c313b; --line-strong: #3b414d;
+    --accent: #8ea6ff; --accent-soft: #252c45; --head: #232731;
+    --allow: #5cd08d; --allow-bg: #183327; --hold: #f0b54d; --hold-bg: #3a2d14; --deny: #ff8a7a; --deny-bg: #3d1f1b;
+    --hatch: #23262e;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.55; }
+header { padding: 22px 28px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -0.2px; }
+.sub { color: var(--muted); font-size: 13px; }
+main { padding: 18px 28px 80px; max-width: 1760px; margin: 0 auto; }
+section { margin-top: 26px; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+h2 .num { color: var(--accent); margin-right: 6px; }
+.lead { color: var(--muted); margin: 0 0 12px; font-size: 13px; }
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+.howto div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+.howto b { color: var(--accent); margin-right: 4px; }
+.notice { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+
+.toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 10px 28px; background: color-mix(in srgb, var(--panel) 92%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line); }
+.toolbar .spacer { flex: 1; }
+button { font: inherit; cursor: pointer; }
+.btn { border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 12px; font-size: 13px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #10131a; } }
+.stats { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }
+.pill { border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.pill.allow { color: var(--allow); background: var(--allow-bg); border-color: transparent; }
+.pill.hold { color: var(--hold); background: var(--hold-bg); border-color: transparent; }
+.pill.deny { color: var(--deny); background: var(--deny-bg); border-color: transparent; }
+.saved { font-size: 12px; color: var(--muted); }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+@media (max-width: 1380px) { .work { grid-template-columns: 1fr; } aside#detail { position: sticky; bottom: 0; top: auto; max-height: 46vh; overflow: auto; } }
+.matrix-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table.matrix { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1020px; }
+.matrix th, .matrix td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.matrix thead th { background: var(--head); font-weight: 600; padding: 8px 6px; text-align: center; font-size: 13px; }
+.matrix th small, .matrix td small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; line-height: 1.3; }
+.matrix th.corner { text-align: left; font-size: 12px; color: var(--muted); font-weight: 500; padding-left: 12px; }
+.matrix th.row { background: var(--head); text-align: left; padding: 8px 12px; min-width: 128px; font-weight: 600; }
+.matrix tfoot th, .matrix tfoot td { background: var(--head); font-weight: 600; }
+.cell { padding: 6px 5px 7px; text-align: center; vertical-align: middle; cursor: pointer; position: relative; min-width: 104px; transition: background .12s; }
+.cell:hover { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.cell.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.cell.same.none { background: repeating-linear-gradient(135deg, var(--hatch) 0 6px, transparent 6px 12px); }
+.cell.allow { background: var(--allow-bg); }
+.cell.hold { background: var(--hold-bg); }
+.cell.deny { background: var(--deny-bg); }
+.cell .tag { font-size: 11px; color: var(--muted); margin-bottom: 4px; white-space: nowrap; }
+.cell .tag.diff::after { content: " · 초안과 다름"; color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; color: var(--muted); width: 30px; height: 26px; font-size: 14px; line-height: 1; padding: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { color: var(--ink); background: var(--head); }
+.seg button[data-s="allow"][aria-pressed="true"] { background: var(--allow); color: #fff; }
+.seg button[data-s="hold"][aria-pressed="true"] { background: var(--hold); color: #fff; }
+.seg button[data-s="deny"][aria-pressed="true"] { background: var(--deny); color: #fff; }
+@media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #10131a !important; } }
+.cell .dot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: none; }
+.cell.has-memo .dot { display: block; }
+.count { text-align: center; padding: 6px 8px; font-variant-numeric: tabular-nums; min-width: 92px; }
+.count b { font-size: 15px; }
+.count small { color: var(--muted); }
+
+aside#detail { position: sticky; top: 64px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+aside#detail .empty { color: var(--muted); font-size: 13px; }
+aside#detail h3 { margin: 0 0 10px; font-size: 15px; }
+aside#detail h3 span { color: var(--accent); }
+dl.facts { margin: 0 0 12px; display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; font-size: 13px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+.badge { display: inline-block; font-size: 11px; border-radius: 5px; padding: 0 6px; border: 1px solid var(--line-strong); color: var(--muted); margin-right: 4px; vertical-align: 1px; }
+.badge.live { color: var(--allow); border-color: var(--allow); }
+.badge.draft { color: var(--hold); border-color: var(--hold); }
+.bigseg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.bigseg button { flex: 1; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 4px; font-size: 13px; min-width: 64px; }
+.bigseg button[data-s="allow"][aria-pressed="true"] { background: var(--allow); border-color: var(--allow); color: #fff; }
+.bigseg button[data-s="hold"][aria-pressed="true"] { background: var(--hold); border-color: var(--hold); color: #fff; }
+.bigseg button[data-s="deny"][aria-pressed="true"] { background: var(--deny); border-color: var(--deny); color: #fff; }
+.bigseg button[data-s="none"][aria-pressed="true"] { background: var(--head); border-color: var(--ink); }
+@media (prefers-color-scheme: dark) { .bigseg button[aria-pressed="true"]:not([data-s="none"]) { color: #10131a; } }
+label.fl { display: block; font-size: 12.5px; color: var(--muted); margin: 6px 0 4px; }
+textarea, input[type="text"] { width: 100%; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 7px; padding: 7px 9px; resize: vertical; }
+textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+.legend b { color: var(--ink); font-weight: 600; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card h4 { margin: 0 0 2px; font-size: 14.5px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card h4 .where { font-weight: 400; font-size: 12px; color: var(--muted); }
+.card .desc { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; min-height: 22px; }
+.chip { font-size: 12px; border-radius: 5px; padding: 1px 7px; }
+.chip.allow { background: var(--allow-bg); color: var(--allow); }
+.chip.hold { background: var(--hold-bg); color: var(--hold); }
+.chip.none { color: var(--muted); border: 1px dashed var(--line-strong); }
+.card .pools { font-size: 12.5px; margin-bottom: 6px; }
+.card .pools b { font-variant-numeric: tabular-nums; }
+
+.excl { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.excl button { text-align: left; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 10px; font-size: 13px; }
+.excl button[aria-pressed="true"] { background: var(--deny-bg); border-color: var(--deny); color: var(--deny); }
+.excl button[aria-pressed="true"]::before { content: "✕ "; }
+.excl button .hint { display: block; font-size: 11px; color: var(--muted); }
+.radios { display: grid; gap: 6px; margin-bottom: 8px; }
+.radios label { display: flex; gap: 8px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 13px; }
+.radios label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+#out { min-height: 300px; font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: 12.5px; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 8px 16px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>주 형태 × 특성 짝 고르기</h1>
+  <div class="sub">AIMagician · T2B-2c 특성으로 붙을 때의 뜻 · 초안 2026-12-21(Claude 〔해석〕 · 확정 아님) · 주 형태 8 × 특성 7 = 56 칸(같은 낱말 7 칸 포함 · 전역은 특성으로 안 붙음)</div>
+  <div class="howto">
+    <div><b>1</b>표의 칸에서 ○ 허용 · △ 보류 · ✕ 금지를 고른다(같은 단추를 다시 누르면 미정). 칸을 누르면 오른쪽에 설명과 메모 칸이 뜬다.</div>
+    <div><b>2</b>아래 「주 형태마다 선별 이유」에 그 주 형태에 붙는 특성군을 왜 그렇게 골랐는지 적는다(비워 두면 Claude 가 이유를 적어 논의를 연다).</div>
+    <div><b>3</b>특성의 뜻 · 한 풀에 함께 못 서는 짝 · 전역 풀 해석은 고칠 것이 있을 때만 적는다.</div>
+    <div><b>4</b>맨 아래 「전달용 글 복사」로 복사해 채팅에 붙이거나, 「.md 내려받기」로 받은 파일을 이 폴더에 두고 알려 준다.</div>
+  </div>
+  <div class="notice">PC 브라우저에서 G: 드라이브의 이 파일을 열어야 단추가 돈다(구글 드라이브 웹 · 앱 미리보기에선 안 돈다). 입력은 이 브라우저에 저절로 저장된다 — 다른 PC 로 옮길 땐 「저장(.json)」 → 저쪽에서 「불러오기」.</div>
+</header>
+
+<div class="toolbar">
+  <button class="btn" id="fill-draft" type="button" title="미정 칸만 초안 제안으로 채운다 — 지금 효과 · 성립 → 허용, 규칙 하나 더 · T2B-7 → 보류, 겹침 · 같은 낱말 → 금지">미정 칸을 초안으로 채우기</button>
+  <button class="btn" id="reset" type="button">모두 지우기</button>
+  <div class="stats" id="stats"></div>
+  <span class="spacer"></span>
+  <span class="saved" id="saved"></span>
+  <button class="btn" id="save-json" type="button">저장(.json)</button>
+  <button class="btn" id="load-json" type="button">불러오기</button>
+  <input type="file" id="load-file" accept=".json,application/json" hidden>
+  <button class="btn primary" id="copy-top" type="button">전달용 글 복사</button>
+</div>
+
+<main>
+  <section style="margin-top:14px">
+    <h2><span class="num">1</span>짝 표</h2>
+    <p class="lead">칸 위 작은 글은 초안 가름이다. 오른쪽 두 칸은 허용(○)한 특성만으로 셈한 특성 풀(마법 하나에 2 ~ 3개)의 경우의 수 — 아래 「한 풀에 함께 못 서는 특성 짝」을 고르면 그 짝이 든 풀은 빠진다.</p>
+    <div class="work">
+      <div>
+        <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+        <div class="legend">
+          <span><b>지금 효과</b> 지금 코드에서 효과가 난다</span>
+          <span><b>성립</b> 새 규칙 없이 뜻이 선다</span>
+          <span><b>규칙 하나 더</b> 규칙 하나를 더 정해야 선다</span>
+          <span><b>겹침</b> 주 형태와 특성이 같은 일을 한다</span>
+          <span><b>같은 낱말</b> 초안은 뺐다</span>
+          <span><b>T2B-7</b> 전역 풀 해석에 달렸다</span>
+          <span>● 메모 있음</span>
+        </div>
+      </div>
+      <aside id="detail"><div class="empty">표의 칸을 누르면 그 짝의 주 형태 · 특성의 뜻 · 초안 가름과 메모 칸이 여기 뜬다.</div></aside>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>주 형태마다 선별 이유</h2>
+    <p class="lead">그 주 형태에 붙는 특성군(허용 · 보류)과 경우의 수가 표에 따라 바로 바뀐다. 이유 · 조건 · 의도한 플레이를 자유롭게 적는다.</p>
+    <div class="cards" id="form-cards"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>특성으로 붙을 때의 뜻</h2>
+    <p class="lead">「뜻 섬」은 지금 코드의 효과, 「초안」은 아직 뜻이 없어 Claude 가 낸 안이다. 닿은 뒤 무슨 일이 나는지 · 레벨마다 오르는 효과 수 칸(반지름 · 지속 · 위력 같은)을 고칠 때만 적는다.</p>
+    <div class="cards" id="trait-cards"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>한 풀에 함께 못 서는 특성 짝</h2>
+    <p class="lead">마법 하나의 특성 풀에 같이 들면 안 되는 두 특성을 누른다(✕). 표의 경우의 수에서 그 짝이 든 풀이 빠진다 — 초안은 아직 아무것도 안 뺐다.</p>
+    <div class="excl" id="excl"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span>전역 풀 해석</h2>
+    <p class="lead">전역은 주 형태로만 선다(사용자 답 2026-12-21). 전역 주 형태에 특성이 붙으면 무슨 뜻인가 — 이 답에 따라 표의 전역 줄이 모두 서거나 모두 안 선다.</p>
+    <div class="radios" id="global-view"></div>
+    <label class="fl" for="global-memo">전역 해석 메모</label>
+    <textarea id="global-memo" rows="2" placeholder="예: 빌려줌이면 지속 동안만 · 한 마법에만 · 연산력은 누가 대나"></textarea>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span>그 밖의 메모</h2>
+    <textarea id="other-memo" rows="4" placeholder="표 밖의 생각 · 스튜디오에 건넬 말 · 다음에 다룰 것"></textarea>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span>전달</h2>
+    <p class="lead">아래 글이 Claude 에게 건넬 결과다(입력할 때마다 바로 바뀐다).</p>
+    <div class="out-actions">
+      <button class="btn primary" id="copy" type="button">전달용 글 복사</button>
+      <button class="btn" id="save-md" type="button">.md 내려받기</button>
+    </div>
+    <textarea id="out" readonly></textarea>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'aimagician.t2b2c.form-trait-pairs.v1';
+
+const FORMS = [
+  { id: 'shoot', name: '투사', where: '발화 · 전격 0티어', desc: '몸 앞에서 쏘아져 날아가는 탄 · 속도 · 사거리' },
+  { id: 'targeted', name: '타겟팅', where: '냉각 0티어', desc: '날아가는 과정 없이 마우스 자리의 적에게 곧바로 꽂힌다' },
+  { id: 'channel', name: '채널링', where: '염력 0티어', desc: '누르는 동안 붙은 대상에 끊기지 않고 유지 · 초당 연산력' },
+  { id: 'point', name: '지점 타격', where: '발화 1티어 자리 노드', desc: '몸 곁에 구슬이 떠 기다리다 떼면 마우스 자리로 날아가 원으로 터진다 · 차지' },
+  { id: 'area', name: '영역', where: '냉각 1티어 자리 노드', desc: '몸을 따라다니는 원이 지속 동안 박자마다 친다' },
+  { id: 'aoe', name: '광역', where: '전격 2티어 자리 노드', desc: '마우스 자리의 큰 원이 벽 너머 적까지 친다 · 지속 0 이면 한 번' },
+  { id: 'install', name: '설치', where: '냉각 2티어 자리 노드', desc: '마우스 자리에 설치물을 놓아 지속 동안 탄 · 꽂힘 · 덫으로 친다 · 같은 마법은 상한 개수까지' },
+  { id: 'global', name: '전역', where: '발화 3티어 자리 노드', desc: '조준 없이 지금 장소 전체의 적 모두를 지속 동안 박자마다 · 한 번에 하나 · 3티어부터 · 특성으로는 안 붙음' },
+];
+
+const TRAITS = [
+  { id: 'shoot', name: '투사', status: 'draft', meaning: '닿은 자리에서 파편 탄이 튄다', fields: '' },
+  { id: 'targeted', name: '타겟팅', status: 'draft', meaning: '둘레의 다른 적 하나에 연쇄로 꽂힌다', fields: '' },
+  { id: 'point', name: '지점 타격', status: 'live', meaning: '닿은 자리에서 반지름만큼 터진다', fields: '반지름' },
+  { id: 'area', name: '영역', status: 'live', meaning: '닿은 자리에 원이 깔려 지속 동안 박자마다 친다 — 투사 · 타겟팅은 맞은 자리에 남고(적을 안 따라감) 채널링은 마법을 따라다닌다(사용자 답 2026-12-21 · 지금 코드는 채널링도 붙는 순간 한 번 깔고 끝)', fields: '반지름 · 지속 · 박자 위력' },
+  { id: 'install', name: '설치', status: 'draft', meaning: '닿은 자리에 덫이 선다', fields: '' },
+  { id: 'aoe', name: '광역', status: 'draft', meaning: '닿은 자리에서 벽 너머까지 큰 원이 한 번 터진다', fields: '' },
+  { id: 'channel', name: '채널링', status: 'live', meaning: '맞은 적에 붙어 유지 동안 초당 연산력을 쓰며 박자마다 친다', fields: '초당 연산력 · 박자 위력' },
+];
+
+const CLASSES = {
+  live: { label: '지금 효과', suggest: 'allow', note: '지금 코드에서 효과가 난다(E7-6).' },
+  ok: { label: '성립', suggest: 'allow', note: '새 규칙 없이 뜻이 선다.' },
+  rule: { label: '규칙 하나 더', suggest: 'hold', note: '뜻을 세우려면 규칙 하나를 더 정해야 한다.' },
+  clash: { label: '겹침', suggest: 'deny', note: '주 형태와 특성이 같은 일을 한다.' },
+  same: { label: '같은 낱말', suggest: 'deny', note: '초안은 뺐다(같은 꼴이 두 번 겹친다) — 붙이려면 그 뜻을 메모에.' },
+  later: { label: 'T2B-7', suggest: 'hold', note: '전역 풀 해석에 달렸다 — 장소 적마다 덧효과면 다 안 되고, 전역이 선 동안 다른 마법에 그 특성을 빌려줌이면 다 선다(5절).' },
+};
+
+const DRAFT = {
+  shoot: { shoot: 'same', targeted: 'ok', point: 'live', area: 'live', install: 'ok', aoe: 'ok', channel: 'live' },
+  targeted: { shoot: 'ok', targeted: 'same', point: 'live', area: 'live', install: 'ok', aoe: 'ok', channel: 'live' },
+  channel: { shoot: 'ok', targeted: 'ok', point: 'live', area: 'live', install: 'ok', aoe: 'ok', channel: 'same' },
+  point: { shoot: 'ok', targeted: 'ok', point: 'same', area: 'ok', install: 'ok', aoe: 'clash', channel: 'rule' },
+  area: { shoot: 'rule', targeted: 'rule', point: 'rule', area: 'same', install: 'rule', aoe: 'clash', channel: 'rule' },
+  aoe: { shoot: 'rule', targeted: 'rule', point: 'clash', area: 'clash', install: 'ok', aoe: 'same', channel: 'rule' },
+  install: { shoot: 'rule', targeted: 'rule', point: 'ok', area: 'ok', install: 'same', aoe: 'rule', channel: 'rule' },
+  global: { shoot: 'later', targeted: 'later', point: 'later', area: 'later', install: 'later', aoe: 'later', channel: 'later' },
+};
+
+const PAIR_NOTES = {
+  'shoot|area': '맞은 적 둘레에 깔리고 적이 움직여도 안 따라간다(사용자 답).',
+  'targeted|area': '맞은 적 둘레에 깔리고 적이 움직여도 안 따라간다(사용자 답).',
+  'channel|area': '마법을 따라다닌다(사용자 답 2026-12-21) — 지금 코드는 붙는 순간 한 번 깔고 끝.',
+  'channel|shoot': '붙는 순간 한 번 난다.',
+  'channel|targeted': '붙는 순간 한 번 난다.',
+  'channel|install': '붙는 순간 한 번 난다.',
+  'channel|aoe': '붙는 순간 한 번 난다.',
+  'point|channel': '물음: 터진 원 안의 여럿 중 누구에게 붙나?',
+  'point|aoe': '둘 다 자리에서 원이 터진다.',
+  'aoe|point': '둘 다 자리에서 원이 터진다.',
+  'area|aoe': '둘 다 원으로 친다.',
+  'aoe|area': '둘 다 원으로 친다.',
+};
+const ROW_RULE_NOTES = {
+  area: '물음: 영역 원에서 특성이 펼칠 때 한 번 나나, 박자마다 원 안 적마다 나나?',
+  aoe: '물음: 원 안의 여럿 중 누구에게서 나나?',
+  install: '물음: 설치 꼴(탄 · 꽂힘 · 덫)마다 뜻이 갈린다 · 특성의 연산력은 누가 대나?',
+};
+
+const EXCLUDE_HINTS = {
+  'point+aoe': '초안 후보 — 둘 다 닿은 자리에서 원이 터진다',
+  'area+aoe': '둘 다 닿은 자리에 원을 깐다(지속 · 한 번이 다름)',
+};
+
+const GLOBAL_VIEWS = [
+  { id: 'defer', label: 'T2B-7 로 미룬다', hint: '지금은 전역 노드의 특성 풀을 비워 둔다' },
+  { id: 'each', label: '장소 적마다 덧효과', hint: '이 해석이면 전역 × 특성은 모두 안 된다(효과가 장소 전체로 번진다)' },
+  { id: 'lend', label: '전역이 선 동안 다른 마법에 그 특성을 빌려준다', hint: '이 해석이면 전역 × 특성은 모두 선다' },
+  { id: 'other', label: '다른 해석', hint: '아래 메모에 적는다' },
+];
+
+const STATE_LABEL = { allow: '허용', hold: '보류', deny: '금지', none: '미정' };
+const STATE_MARK = { allow: '○', hold: '△', deny: '✕' };
+const CELL_STATES = ['allow', 'hold', 'deny'];
+const TRAIT_INDEX = Object.fromEntries(TRAITS.map((t, i) => [t.id, i]));
+const CELL_COUNT = FORMS.length * TRAITS.length;
+
+const pairKey = (formId, traitId) => formId + '|' + traitId;
+const traitPairKey = (a, b) => (TRAIT_INDEX[a] < TRAIT_INDEX[b] ? a + '+' + b : b + '+' + a);
+const formById = (id) => FORMS.find((f) => f.id === id);
+const traitById = (id) => TRAITS.find((t) => t.id === id);
+
+function blankState() {
+  return { pairs: {}, pairMemo: {}, formMemo: {}, traitMemo: {}, exclude: {}, globalView: '', globalMemo: '', otherMemo: '', updated: null };
+}
+
+let state = blankState();
+let selected = null;
+
+function cellState(formId, traitId) {
+  return state.pairs[pairKey(formId, traitId)] || 'none';
+}
+
+function draftNote(formId, traitId) {
+  const cls = DRAFT[formId][traitId];
+  const extra = PAIR_NOTES[pairKey(formId, traitId)] || (cls === 'rule' ? ROW_RULE_NOTES[formId] || '' : '');
+  return { cls, label: CLASSES[cls].label, suggest: CLASSES[cls].suggest, note: CLASSES[cls].note, extra };
+}
+
+function poolCount(traitIds, size) {
+  let count = 0;
+  const pick = [];
+  const walk = (start) => {
+    if (pick.length === size) { count++; return; }
+    for (let i = start; i < traitIds.length; i++) {
+      const id = traitIds[i];
+      if (pick.some((p) => state.exclude[traitPairKey(p, id)])) continue;
+      pick.push(id);
+      walk(i + 1);
+      pick.pop();
+    }
+  };
+  walk(0);
+  return count;
+}
+
+function formSummary(formId) {
+  const by = { allow: [], hold: [], deny: [], none: [] };
+  for (const t of TRAITS) by[cellState(formId, t.id)].push(t.id);
+  const withHold = by.allow.concat(by.hold);
+  return {
+    by,
+    allow2: poolCount(by.allow, 2), allow3: poolCount(by.allow, 3),
+    hold2: poolCount(withHold, 2), hold3: poolCount(withHold, 3),
+  };
+}
+
+function totals() {
+  const sum = { allow2: 0, allow3: 0, hold2: 0, hold3: 0, cells: { allow: 0, hold: 0, deny: 0, none: 0 } };
+  for (const f of FORMS) {
+    const s = formSummary(f.id);
+    sum.allow2 += s.allow2; sum.allow3 += s.allow3; sum.hold2 += s.hold2; sum.hold3 += s.hold3;
+    for (const k of Object.keys(s.by)) sum.cells[k] += s.by[k].length;
+  }
+  return sum;
+}
+
+function names(ids) {
+  return ids.length ? ids.map((id) => traitById(id).name).join(' · ') : '—';
+}
+
+function indentBlock(text) {
+  return text.trim().split(/\r?\n/).map((line) => '  ' + line).join('\n');
+}
+
+function stamp(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
+}
+
+function buildMarkdown() {
+  const L = [];
+  const sum = totals();
+  L.push('# 주 형태 × 특성 짝 고르기 — 결과');
+  L.push(`작성 ${stamp(new Date())} · 초안 2026-12-21(T2B-2c 짝 표) · 고른 칸 ${CELL_COUNT - sum.cells.none}/${CELL_COUNT}`);
+  L.push('');
+  L.push('## 1. 주 형태마다 특성군');
+  for (const f of FORMS) {
+    const s = formSummary(f.id);
+    L.push(`### ${f.name}`);
+    L.push(`- 허용: ${names(s.by.allow)}`);
+    L.push(`- 보류: ${names(s.by.hold)}`);
+    L.push(`- 금지: ${names(s.by.deny)}`);
+    if (s.by.none.length) L.push(`- 미정: ${names(s.by.none)}`);
+    let pools = `- 풀 경우의 수(허용만): 2개 ${s.allow2} · 3개 ${s.allow3} = ${s.allow2 + s.allow3}`;
+    if (s.by.hold.length) pools += ` · 보류 포함 ${s.hold2 + s.hold3}`;
+    L.push(pools);
+    const memo = (state.formMemo[f.id] || '').trim();
+    L.push(memo ? '- 선별 이유 · 메모:\n' + indentBlock(memo) : '- 선별 이유 · 메모: (비움 — Claude 가 적는다)');
+  }
+  L.push('');
+  L.push('## 2. 초안과 다르게 고른 짝');
+  const diffs = [];
+  for (const f of FORMS) for (const t of TRAITS) {
+    const now = cellState(f.id, t.id);
+    const d = draftNote(f.id, t.id);
+    if (now !== 'none' && now !== d.suggest) diffs.push(`- ${f.name} × ${t.name}: 초안 ${d.label}(제안 ${STATE_LABEL[d.suggest]}) → ${STATE_LABEL[now]}`);
+  }
+  L.push(diffs.length ? diffs.join('\n') : '- 없음');
+  L.push('');
+  L.push('## 3. 짝마다 메모');
+  const memos = [];
+  for (const f of FORMS) for (const t of TRAITS) {
+    const memo = (state.pairMemo[pairKey(f.id, t.id)] || '').trim();
+    if (!memo) continue;
+    memos.push(`- ${f.name} × ${t.name} [초안 ${draftNote(f.id, t.id).label} · 고름 ${STATE_LABEL[cellState(f.id, t.id)]}]:\n` + indentBlock(memo));
+  }
+  L.push(memos.length ? memos.join('\n') : '- 없음');
+  L.push('');
+  L.push('## 4. 특성으로 붙을 때의 뜻');
+  const traitLines = [];
+  for (const t of TRAITS) {
+    const memo = (state.traitMemo[t.id] || '').trim();
+    if (!memo) continue;
+    traitLines.push(`- ${t.name}(지금 ${t.status === 'live' ? '뜻 섬' : '초안'}: ${t.meaning}):\n` + indentBlock(memo));
+  }
+  L.push(traitLines.length ? traitLines.join('\n') : '- 고친 것 없음(초안 · 지금 뜻 그대로)');
+  L.push('');
+  L.push('## 5. 한 풀에 함께 못 서는 특성 짝');
+  const excl = Object.keys(state.exclude).filter((k) => state.exclude[k])
+    .map((k) => '- ' + k.split('+').map((id) => traitById(id).name).join(' + '));
+  L.push(excl.length ? excl.join('\n') : '- 없음');
+  L.push('');
+  L.push('## 6. 전역 풀 해석');
+  const view = GLOBAL_VIEWS.find((v) => v.id === state.globalView);
+  L.push(`- ${view ? view.label : '안 고름'}`);
+  if (state.globalMemo.trim()) L.push('- 메모:\n' + indentBlock(state.globalMemo));
+  L.push('');
+  L.push('## 7. 합계');
+  L.push(`- 칸: 허용 ${sum.cells.allow} · 보류 ${sum.cells.hold} · 금지 ${sum.cells.deny} · 미정 ${sum.cells.none}`);
+  L.push(`- 풀 경우의 수(허용만): 2개 ${sum.allow2} · 3개 ${sum.allow3} = ${sum.allow2 + sum.allow3}`);
+  L.push(`- 풀 경우의 수(보류 포함): 2개 ${sum.hold2} · 3개 ${sum.hold3} = ${sum.hold2 + sum.hold3}`);
+  L.push('- 참고(초안): 지금 효과 · 성립 짝만 116 · 겹침을 빼면 전역 말고 190 · 전역 빌려줌이면 246 · 거르지 않으면 301');
+  L.push('');
+  L.push('## 8. 그 밖의 메모');
+  L.push(state.otherMemo.trim() ? state.otherMemo.trim() : '- 없음');
+  return L.join('\n');
+}
+
+/* ---------- 화면 ---------- */
+
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderMatrix() {
+  let h = '<thead><tr><th class="corner">주 형태 ↓ · 특성 →</th>';
+  for (const t of TRAITS) h += `<th>${t.name}<small>${t.status === 'live' ? '뜻 섬' : '초안'}</small></th>`;
+  h += '<th>허용 특성<small>보류</small></th><th>풀 경우의 수<small>2개 · 3개</small></th></tr></thead><tbody>';
+  for (const f of FORMS) {
+    h += `<tr><th class="row" scope="row">${f.name}<small>${f.where}</small></th>`;
+    for (const t of TRAITS) {
+      const d = draftNote(f.id, t.id);
+      h += `<td class="cell${d.cls === 'same' ? ' same' : ''}" data-f="${f.id}" data-t="${t.id}" tabindex="0" title="${esc(f.name + ' × ' + t.name)}">`
+        + `<i class="dot"></i><div class="tag">${d.label}</div><div class="seg">`
+        + CELL_STATES.map((s) => `<button type="button" data-s="${s}" title="${STATE_LABEL[s]}" aria-label="${STATE_LABEL[s]}" aria-pressed="false">${STATE_MARK[s]}</button>`).join('')
+        + '</div></td>';
+    }
+    h += `<td class="count" data-n="${f.id}"></td><td class="count" data-p="${f.id}"></td></tr>`;
+  }
+  h += '</tbody><tfoot><tr><th class="row" scope="row">합계<small>허용한 주 형태 수</small></th>';
+  for (const t of TRAITS) h += `<td class="count" data-col="${t.id}"></td>`;
+  h += '<td class="count" id="sum-n"></td><td class="count" id="sum-p"></td></tr></tfoot>';
+  document.getElementById('matrix').innerHTML = h;
+}
+
+function refreshMatrix() {
+  for (const cell of document.querySelectorAll('.cell')) {
+    const f = cell.dataset.f, t = cell.dataset.t;
+    const now = cellState(f, t);
+    const d = draftNote(f, t);
+    cell.classList.remove('allow', 'hold', 'deny', 'none');
+    cell.classList.add(now);
+    cell.classList.toggle('sel', !!selected && selected.f === f && selected.t === t);
+    cell.classList.toggle('has-memo', !!(state.pairMemo[pairKey(f, t)] || '').trim());
+    cell.querySelector('.tag').classList.toggle('diff', now !== 'none' && now !== d.suggest);
+    for (const b of cell.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.s === now));
+  }
+  for (const f of FORMS) {
+    const s = formSummary(f.id);
+    document.querySelector(`[data-n="${f.id}"]`).innerHTML = `<b>${s.by.allow.length}</b> <small>· ${s.by.hold.length}</small>`;
+    document.querySelector(`[data-p="${f.id}"]`).innerHTML = `<b>${s.allow2 + s.allow3}</b><small>${s.allow2} · ${s.allow3}${s.by.hold.length ? ` (보류 포함 ${s.hold2 + s.hold3})` : ''}</small>`;
+  }
+  for (const t of TRAITS) {
+    const n = FORMS.filter((f) => cellState(f.id, t.id) === 'allow').length;
+    document.querySelector(`[data-col="${t.id}"]`).innerHTML = `<b>${n}</b>`;
+  }
+  const sum = totals();
+  document.getElementById('sum-n').innerHTML = `<b>${sum.cells.allow}</b> <small>· ${sum.cells.hold}</small>`;
+  document.getElementById('sum-p').innerHTML = `<b>${sum.allow2 + sum.allow3}</b><small>${sum.allow2} · ${sum.allow3} (보류 포함 ${sum.hold2 + sum.hold3})</small>`;
+  document.getElementById('stats').innerHTML =
+    `<span class="pill allow">○ 허용 ${sum.cells.allow}</span><span class="pill hold">△ 보류 ${sum.cells.hold}</span>`
+    + `<span class="pill deny">✕ 금지 ${sum.cells.deny}</span><span class="pill">미정 ${sum.cells.none} / ${CELL_COUNT}</span>`;
+}
+
+function renderDetail() {
+  const aside = document.getElementById('detail');
+  if (!selected) {
+    aside.innerHTML = '<div class="empty">표의 칸을 누르면 그 짝의 주 형태 · 특성의 뜻 · 초안 가름과 메모 칸이 여기 뜬다.</div>';
+    return;
+  }
+  const f = formById(selected.f), t = traitById(selected.t);
+  const d = draftNote(f.id, t.id);
+  const now = cellState(f.id, t.id);
+  aside.innerHTML = `
+    <h3><span>${f.name}</span> 주 형태 × <span>${t.name}</span> 특성</h3>
+    <dl class="facts">
+      <dt>주 형태</dt><dd>${esc(f.desc)} <small style="color:var(--muted)">(${esc(f.where)})</small></dd>
+      <dt>특성의 뜻</dt><dd><span class="badge ${t.status}">${t.status === 'live' ? '뜻 섬' : '초안'}</span>${esc(t.meaning)}</dd>
+      <dt>초안 가름</dt><dd><span class="badge">${d.label}</span>${esc(d.note)}${d.extra ? '<br>' + esc(d.extra) : ''}<br><small style="color:var(--muted)">초안 제안: ${STATE_LABEL[d.suggest]}</small></dd>
+    </dl>
+    <div class="bigseg">
+      ${['allow', 'hold', 'deny', 'none'].map((s) => `<button type="button" data-s="${s}" aria-pressed="${s === now}">${s === 'none' ? '미정' : STATE_MARK[s] + ' ' + STATE_LABEL[s]}</button>`).join('')}
+    </div>
+    <label class="fl" for="pair-memo">이 짝의 뜻 · 조건 · 메모</label>
+    <textarea id="pair-memo" rows="5" placeholder="예: 박자마다 원 안 적마다 · 연산력은 설치물이 댄다 · 3티어부터만"></textarea>`;
+  const memo = aside.querySelector('#pair-memo');
+  memo.value = state.pairMemo[pairKey(f.id, t.id)] || '';
+  memo.addEventListener('input', () => {
+    state.pairMemo[pairKey(f.id, t.id)] = memo.value;
+    changed({ detail: false });
+  });
+  for (const b of aside.querySelectorAll('.bigseg button')) {
+    b.addEventListener('click', () => setCell(f.id, t.id, b.dataset.s, { toggle: false }));
+  }
+}
+
+function renderFormCards() {
+  const box = document.getElementById('form-cards');
+  box.innerHTML = FORMS.map((f) => `
+    <div class="card" data-form="${f.id}">
+      <h4>${f.name}<span class="where">${esc(f.where)}</span></h4>
+      <div class="desc">${esc(f.desc)}</div>
+      <div class="chips"></div>
+      <div class="pools"></div>
+      <textarea rows="3" data-form-memo="${f.id}" placeholder="${f.name}에 이 특성군을 붙이는 이유 · 뺀 이유 · 의도한 플레이"></textarea>
+    </div>`).join('');
+  for (const ta of box.querySelectorAll('textarea')) {
+    ta.value = state.formMemo[ta.dataset.formMemo] || '';
+    ta.addEventListener('input', () => { state.formMemo[ta.dataset.formMemo] = ta.value; changed({ detail: false }); });
+  }
+}
+
+function refreshFormCards() {
+  for (const card of document.querySelectorAll('#form-cards .card')) {
+    const s = formSummary(card.dataset.form);
+    const chips = s.by.allow.map((id) => `<span class="chip allow">○ ${traitById(id).name}</span>`)
+      .concat(s.by.hold.map((id) => `<span class="chip hold">△ ${traitById(id).name}</span>`))
+      .concat(s.by.none.length ? [`<span class="chip none">미정 ${s.by.none.length}</span>`] : []);
+    card.querySelector('.chips').innerHTML = chips.join('') || '<span class="chip none">붙는 특성 없음</span>';
+    card.querySelector('.pools').innerHTML = `풀 경우의 수 <b>${s.allow2 + s.allow3}</b> (2개 ${s.allow2} · 3개 ${s.allow3})${s.by.hold.length ? ` · 보류 포함 <b>${s.hold2 + s.hold3}</b>` : ''}`;
+  }
+}
+
+function renderTraitCards() {
+  const box = document.getElementById('trait-cards');
+  box.innerHTML = TRAITS.map((t) => `
+    <div class="card">
+      <h4>${t.name}<span class="badge ${t.status}">${t.status === 'live' ? '뜻 섬' : '초안'}</span></h4>
+      <div class="desc">${esc(t.meaning)}${t.fields ? `<br>효과 수 칸: ${esc(t.fields)}` : '<br>효과 수 칸: 아직 없음'}</div>
+      <textarea rows="2" data-trait-memo="${t.id}" placeholder="고칠 뜻 · 닿은 뒤 효과 · 레벨마다 오르는 효과 수 칸"></textarea>
+    </div>`).join('');
+  for (const ta of box.querySelectorAll('textarea')) {
+    ta.value = state.traitMemo[ta.dataset.traitMemo] || '';
+    ta.addEventListener('input', () => { state.traitMemo[ta.dataset.traitMemo] = ta.value; changed({ detail: false }); });
+  }
+}
+
+function renderExclude() {
+  const box = document.getElementById('excl');
+  let h = '';
+  for (let i = 0; i < TRAITS.length; i++) for (let j = i + 1; j < TRAITS.length; j++) {
+    const key = traitPairKey(TRAITS[i].id, TRAITS[j].id);
+    const hint = EXCLUDE_HINTS[key];
+    h += `<button type="button" data-k="${key}" aria-pressed="false">${TRAITS[i].name} + ${TRAITS[j].name}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</button>`;
+  }
+  box.innerHTML = h;
+  for (const b of box.querySelectorAll('button')) {
+    b.addEventListener('click', () => { state.exclude[b.dataset.k] = !state.exclude[b.dataset.k]; changed(); });
+  }
+}
+
+function refreshExclude() {
+  for (const b of document.querySelectorAll('#excl button')) b.setAttribute('aria-pressed', String(!!state.exclude[b.dataset.k]));
+}
+
+function renderGlobal() {
+  document.getElementById('global-view').innerHTML = GLOBAL_VIEWS.map((v) => `
+    <label><input type="radio" name="gv" value="${v.id}"><span><b>${esc(v.label)}</b><br><small style="color:var(--muted)">${esc(v.hint)}</small></span></label>`).join('');
+  for (const r of document.querySelectorAll('input[name="gv"]')) {
+    r.addEventListener('change', () => { state.globalView = r.value; changed({ detail: false }); });
+  }
+  const memo = document.getElementById('global-memo');
+  memo.addEventListener('input', () => { state.globalMemo = memo.value; changed({ detail: false }); });
+  const other = document.getElementById('other-memo');
+  other.addEventListener('input', () => { state.otherMemo = other.value; changed({ detail: false }); });
+}
+
+function fillInputs() {
+  for (const ta of document.querySelectorAll('[data-form-memo]')) ta.value = state.formMemo[ta.dataset.formMemo] || '';
+  for (const ta of document.querySelectorAll('[data-trait-memo]')) ta.value = state.traitMemo[ta.dataset.traitMemo] || '';
+  for (const r of document.querySelectorAll('input[name="gv"]')) r.checked = r.value === state.globalView;
+  document.getElementById('global-memo').value = state.globalMemo || '';
+  document.getElementById('other-memo').value = state.otherMemo || '';
+}
+
+function refreshAll({ detail = true } = {}) {
+  refreshMatrix();
+  refreshFormCards();
+  refreshExclude();
+  if (detail) renderDetail();
+  document.getElementById('out').value = buildMarkdown();
+}
+
+/* ---------- 바꿈 · 저장 ---------- */
+
+let saveTimer = null;
+function changed(opts) {
+  state.updated = new Date().toISOString();
+  refreshAll(opts);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 250);
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    document.getElementById('saved').textContent = '저절로 저장됨 ' + stamp(new Date()).slice(11);
+  } catch (e) {
+    document.getElementById('saved').textContent = '이 브라우저에 저장 못 함 — 「저장(.json)」을 쓸 것';
+  }
+}
+
+function adopt(raw) {
+  const next = blankState();
+  if (raw && typeof raw === 'object') {
+    for (const key of Object.keys(next)) if (raw[key] !== undefined && typeof raw[key] === typeof next[key]) next[key] = raw[key];
+    if (raw.updated) next.updated = raw.updated;
+  }
+  for (const key of Object.keys(next.pairs)) if (!['allow', 'hold', 'deny'].includes(next.pairs[key])) delete next.pairs[key];
+  state = next;
+}
+
+function load() {
+  try {
+    const text = localStorage.getItem(STORE_KEY);
+    if (text) adopt(JSON.parse(text));
+  } catch (e) { /* 깨진 저장은 버리고 새로 */ }
+}
+
+function setCell(formId, traitId, s, { toggle = true } = {}) {
+  const key = pairKey(formId, traitId);
+  const now = cellState(formId, traitId);
+  if (s === 'none' || (toggle && now === s)) delete state.pairs[key];
+  else state.pairs[key] = s;
+  selected = { f: formId, t: traitId };
+  changed();
+}
+
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('on');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function copyOut() {
+  const text = buildMarkdown();
+  document.getElementById('out').value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.getElementById('out');
+    ta.focus(); ta.select();
+    document.execCommand('copy');
+  }
+  toast('전달용 글을 복사했다 — 채팅에 붙여 넣으면 된다');
+}
+
+function fileStamp() {
+  return stamp(new Date()).replace(/[: ]/g, '-');
+}
+
+function wire() {
+  document.getElementById('matrix').addEventListener('click', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    const btn = e.target.closest('button');
+    if (btn) { setCell(cell.dataset.f, cell.dataset.t, btn.dataset.s); return; }
+    selected = { f: cell.dataset.f, t: cell.dataset.t };
+    refreshAll();
+  });
+  document.getElementById('matrix').addEventListener('keydown', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!cell || e.target !== cell) return;
+    const map = { '1': 'allow', '2': 'hold', '3': 'deny', '0': 'none', 'Enter': null };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    if (map[e.key]) setCell(cell.dataset.f, cell.dataset.t, map[e.key], { toggle: false });
+    else { selected = { f: cell.dataset.f, t: cell.dataset.t }; refreshAll(); }
+  });
+  document.getElementById('fill-draft').addEventListener('click', () => {
+    let n = 0;
+    for (const f of FORMS) for (const t of TRAITS) {
+      if (cellState(f.id, t.id) !== 'none') continue;
+      state.pairs[pairKey(f.id, t.id)] = draftNote(f.id, t.id).suggest;
+      n++;
+    }
+    changed();
+    toast(n ? `미정 ${n} 칸을 초안 제안으로 채웠다` : '미정 칸이 없다');
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    if (!confirm('고른 칸 · 메모를 모두 지운다. 이어 할까?')) return;
+    state = blankState();
+    selected = null;
+    fillInputs();
+    changed();
+  });
+  document.getElementById('copy').addEventListener('click', copyOut);
+  document.getElementById('copy-top').addEventListener('click', copyOut);
+  document.getElementById('save-md').addEventListener('click', () => download(`주형태-특성-짝-결과-${fileStamp()}.md`, buildMarkdown(), 'text/markdown;charset=utf-8'));
+  document.getElementById('save-json').addEventListener('click', () => download(`주형태-특성-짝-입력-${fileStamp()}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8'));
+  document.getElementById('load-json').addEventListener('click', () => document.getElementById('load-file').click());
+  document.getElementById('load-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        adopt(JSON.parse(reader.result));
+        selected = null;
+        fillInputs();
+        changed();
+        toast('불러왔다');
+      } catch (err) {
+        toast('불러오지 못했다 — 이 화면이 저장한 .json 인지 볼 것');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+}
+
+function init() {
+  load();
+  renderMatrix();
+  renderFormCards();
+  renderTraitCards();
+  renderExclude();
+  renderGlobal();
+  fillInputs();
+  wire();
+  refreshAll();
+  if (state.updated) document.getElementById('saved').textContent = '이어서 — 마지막 저장 ' + stamp(new Date(state.updated));
+}
+
+if (typeof document !== 'undefined') init();
+</script>
+</body>
+</html>
