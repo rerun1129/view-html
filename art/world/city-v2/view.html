@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>배경 번화가의 건물 v2</title>
+<style>
+:root{--bg:#1b1c22;--card:#262831;--line:#3a3d49;--ink:#e6e3d8;--dim:#a09f98;--on:#c9b277}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Malgun Gothic",system-ui,sans-serif}
+main{max-width:1960px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:30px 0 6px}p{margin:2px 0 10px;color:var(--dim);max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}.row>span{color:var(--dim);min-width:52px}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--on);color:var(--on)}button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.wrap{position:relative;border:1px solid var(--line)}.view{overflow:auto;max-height:92vh}.stage{position:relative;aspect-ratio:16/9;width:100%}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}.dot img{image-rendering:pixelated}
+#bar{position:absolute;top:0;bottom:0;width:2px;background:var(--on);pointer-events:none}.tag{position:absolute;top:10px;background:#14151ccc;padding:2px 9px;border-radius:5px;font-size:13px;pointer-events:none;z-index:2}
+#cut{width:min(520px,70vw)}#all{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#4a5238;padding:14px;border:1px solid var(--line)}figure{margin:0}figcaption{color:#e6e3d8;font-size:13px;text-align:center}#all img{display:block;image-rendering:pixelated;margin:0 auto;max-width:100%}
+</style></head><body><main>
+<h1>배경 번화가의 건물 v2</h1><p>광장의 그늘막은 기둥을 곧게 세웠고, 돌 화단은 상자에 무늬를 입히던 것을 물체로 새로 그렸습니다. 화단이 이렇게 보이려면 게임이 받는 자리를 바꿔 주어야 해서, 임시로 고친 게임에서 찍은 화면입니다.</p>
+<div class="row" id="tabs"><span>자리</span></div><div class="row" id="left"><span>왼쪽</span></div><div class="row" id="right"><span>오른쪽</span></div><div class="row" id="size"><span>크기</span></div>
+<div class="row"><span>막대</span><input id="cut" type="range" min="0" max="100" value="50" aria-label="견주는 자리"><button id="flip">왼쪽과 오른쪽을 번갈아 보기</button></div>
+<div class="wrap"><span class="tag" id="ta" style="left:10px"></span><span class="tag" id="tb" style="right:22px"></span><div class="view"><div class="stage" id="stage"><img id="b" alt="오른쪽 것의 게임 화면"><img id="a" alt="왼쪽 것의 게임 화면"><div id="bar"></div></div></div></div>
+<div id="all" hidden></div>
+</main><script>
+const D={"scenes": ["광장의 그늘막", "세로로 선 그늘막", "돌 화단", "바닷가에 늘어선 화단(0.6배)", "바닷가의 화단", "길가의 화단", "밤의 광장의 그늘막", "밤의 돌 화단"], "kinds": ["v1", "v2"], "shots": [[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]], "wide": [1920, 1920, 1920, 1920, 1920, 1920, 1920, 1920], "cut": [50, 50, 50, 50, 50, 50, 50, 50], "pool": ["01.webp", "03.webp", "05.webp", "07.webp", "09.webp", "11.webp", "13.webp", "15.webp", "02.webp", "04.webp", "06.webp", "08.webp", "10.webp", "12.webp", "14.webp", "16.webp"], "art": []},$=i=>document.getElementById(i),pick=(box,names,go,first=0)=>{const bs=names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));go(i)};box.append(b);return b});bs[first].click()};
+let scene=0,rb=D.kinds.length-1,la=Math.max(0,rb-1);const show=()=>{$('a').src=D.pool[D.shots[la][scene]];$('b').src=D.pool[D.shots[rb][scene]];$('ta').textContent=D.kinds[la];$('tb').textContent=D.kinds[rb]},cut=v=>{$('cut').value=v;$('a').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('bar').style.left=v+'%'};
+let big=0;const fit=()=>{const r=devicePixelRatio||1,s=$('stage'),v=s.parentElement;s.style.width=big?(D.wide?D.wide[scene]:1920)*big/r+'px':'100%';s.classList.toggle('dot',!!big);if(big)v.scrollTo((s.offsetWidth-v.clientWidth)/2,(s.offsetHeight-v.clientHeight)/2)};pick($('tabs'),D.scenes,i=>{scene=i;show();fit();if(D.cut)cut(D.cut[i])});pick($('left'),D.kinds,i=>{la=i;show()},la);pick($('right'),D.kinds,i=>{rb=i;show()},rb);cut(D.cut?D.cut[0]:50);$('cut').oninput=e=>cut(+e.target.value);$('flip').onclick=()=>cut(+$('cut').value>50?0:100);
+pick($('size'),['화면에 맞춤','실제 크기','두 배 확대'],i=>{big=i;fit()});
+for(const [n,s] of D.art){const f=document.createElement('figure'),c=document.createElement('figcaption'),m=new Image;m.src=s;m.alt=n;c.textContent=n;f.append(m,c);$('all').append(f)}
+</script></body></html>
