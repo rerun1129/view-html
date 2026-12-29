@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>앞의 그림을 다시 다듬은 것 v1 — 물체 · 벽 · 지붕 · 바닥</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#2b2f33;color:#e8eaee;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}main{max-width:1400px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:26px 0 6px;font-weight:600}a{color:#7fd6e6}small,time{color:#a4abb5}p{white-space:pre-line}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:#4a5054;border-radius:6px}
+button,.open{font:inherit;display:inline-block;background:#3a4149;color:#e8eaee;border:1px solid #56606b;border-radius:6px;padding:5px 12px;margin:0 6px 6px 0;text-decoration:none;cursor:pointer}
+button.on,.open{background:#2f8fa6;border-color:#6fd3e4}li{margin:7px 0}ul{padding-left:18px}</style></head><body><main><small><a href="../../">시안 목록</a></small><h1>앞의 그림을 다시 다듬은 것 v1 — 물체 · 벽 · 지붕 · 바닥</h1><time>2026-12-29 11:15</time><p>확정한 그림을 모두 훑어 둥근 귀 · 마감 · 굵은 단위가 빠진 것만 고쳤습니다. 견본 화면은 열 자리를 밀어 견주고, 판 두 장에는 고친 것 모두를 앞의 것과 나란히 두었습니다.
+물을 것 — ① 이대로 확정해도 되는지 ② 나무 바닥과 벽돌의 굵기가 알맞은지</p><p><a class="open" href="view.html">견본 화면 열기</a> 배경 앞의 그림을 다시 다듬은 것 v1 — 견본 화면</p><h2>배경 앞의 그림을 다시 다듬은 것 v1 — 물체(왼쪽 앞의 것 · 오른쪽 새것 · 실제 크기)</h2><a href="01.png"><img id="m1" src="01.png" data-src="01.png" width="2240" height="3627" loading="lazy" alt="배경 앞의 그림을 다시 다듬은 것 v1 — 물체(왼쪽 앞의 것 · 오른쪽 새것 · 실제 크기)"></a><h2>배경 앞의 그림을 다시 다듬은 것 v1 — 벽 · 지붕 · 바닥(왼쪽 앞의 것 · 오른쪽 새것 · 실제 크기)</h2><a href="02.png"><img id="m2" src="02.png" data-src="02.png" width="2240" height="1375" loading="lazy" alt="배경 앞의 그림을 다시 다듬은 것 v1 — 벽 · 지붕 · 바닥(왼쪽 앞의 것 · 오른쪽 새것 · 실제 크기)"></a></main><script>
+const kept={};async function run(id,k){const im=document.getElementById(id);if(!kept[id])kept[id]=await(await fetch(im.dataset.src)).arrayBuffer();
+const b=new Uint8Array(kept[id].slice(0)),v=new DataView(b.buffer);for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true);
+if(String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3])==="ANMF"){const q=p+8+12,t=Math.round((b[q]|b[q+1]<<8|b[q+2]<<16)*k);b[q]=t&255;b[q+1]=t>>8&255;b[q+2]=t>>16&255}p+=8+n+(n&1)}
+if(im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(new Blob([b],{type:"image/webp"}));
+for(const e of document.querySelectorAll(`[data-of="${id}"]`))e.className=+e.dataset.k===k?"on":""}
+document.onclick=e=>{const d=e.target.dataset;if(d.of)run(d.of,+d.k)}</script></body></html>
