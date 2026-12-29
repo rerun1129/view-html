@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>서 있는 비행기 v3 — 부러진 틈 정리</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#2b2f33;color:#e8eaee;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}main{max-width:1400px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:26px 0 6px;font-weight:600}a{color:#7fd6e6}small,time{color:#a4abb5}p{white-space:pre-line}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:#4a5054;border-radius:6px}
+button,.open{font:inherit;display:inline-block;background:#3a4149;color:#e8eaee;border:1px solid #56606b;border-radius:6px;padding:5px 12px;margin:0 6px 6px 0;text-decoration:none;cursor:pointer}
+button.on,.open{background:#2f8fa6;border-color:#6fd3e4}li{margin:7px 0}ul{padding-left:18px}</style></head><body><main><small><a href="../../">시안 목록</a></small><h1>서 있는 비행기 v3 — 부러진 틈 정리</h1><time>2026-12-29 20:32</time><p>동강 난 둘의 부러진 틈에서 겹친 의자를 걷고, 전선 · 가방 · 파편이 서로 닿지 않게 했습니다. 나머지 일곱 장은 v2 그대로입니다. 이대로 확정해도 될까요?</p><p><a class="open" href="view.html">견본 화면 열기</a> 배경 서 있는 비행기 v3 — 견본 화면</p><h2>배경 서 있는 비행기 v3 — 틈의 전후(1배)</h2><a href="01.png"><img id="m0" src="01.png" data-src="01.png" width="1930" height="1170" loading="lazy" alt="배경 서 있는 비행기 v3 — 틈의 전후(1배)"></a><h2>배경 서 있는 비행기 v3 — 아홉 장(0.25배)</h2><a href="02.png"><img id="m2" src="02.png" data-src="02.png" width="2169" height="2457" loading="lazy" alt="배경 서 있는 비행기 v3 — 아홉 장(0.25배)"></a></main><script>
+const kept={};async function run(id,k){const im=document.getElementById(id);if(!kept[id])kept[id]=await(await fetch(im.dataset.src)).arrayBuffer();
+const b=new Uint8Array(kept[id].slice(0)),v=new DataView(b.buffer);for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true);
+if(String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3])==="ANMF"){const q=p+8+12,t=Math.round((b[q]|b[q+1]<<8|b[q+2]<<16)*k);b[q]=t&255;b[q+1]=t>>8&255;b[q+2]=t>>16&255}p+=8+n+(n&1)}
+if(im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(new Blob([b],{type:"image/webp"}));
+for(const e of document.querySelectorAll(`[data-of="${id}"]`))e.className=+e.dataset.k===k?"on":""}
+document.onclick=e=>{const d=e.target.dataset;if(d.of)run(d.of,+d.k)}</script></body></html>
