@@ -1,0 +1,1 @@
+{"name": "player/idle-2", "title": "새 플레이어 — 8방향 서기(idle) · 비스듬한 네 방향을 고친 판", "note": "비스듬한 네 방향이 이제 자연스러운지, 숨과 체형은 어떤지 봐 주세요. 앞 판과 나란히 놓았습니다.", "when": "2026-12-31 08:13", "files": [{"file": "view.html", "title": "8방향-서기", "kind": "page"}, {"file": "01.webp", "title": "idle-여덟-방향", "kind": "image", "size": [740, 720], "moves": true}]}
