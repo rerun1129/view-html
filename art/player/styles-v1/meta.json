@@ -1,0 +1,1 @@
+{"name": "player/styles-v1", "title": "새 플레이어 — 다섯 그림체 비교", "note": "다섯 가운데 어느 그리는 법으로 갈지, 등신은 그대로 둘지 고른다", "when": "2026-12-30 19:00", "files": [{"file": "view.html", "title": "player-styles-v1", "kind": "page"}, {"file": "01.png", "title": "line", "kind": "image", "size": [1920, 1080], "moves": false}]}
