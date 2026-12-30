@@ -1,1 +1,0 @@
-{"name": "player/idle-1", "title": "새 플레이어 — 8방향 서기(idle)", "note": "숨이 자연스러운지와, 이 체형으로 갈지를 봐 주세요. 체형은 바꿀 수 있게 지었습니다.", "when": "2026-12-31 07:46", "files": [{"file": "view.html", "title": "8방향-서기", "kind": "page"}, {"file": "01.webp", "title": "idle-여덟-방향", "kind": "image", "size": [740, 720], "moves": true}]}
