@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>S3 보스전 Idle — 거북목 교정 비교 (96×96)</title>
+<title>S3 보스전 Idle — 목 빈 공간 이동 교정 (96×96)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -38,8 +38,9 @@
   }
   .stage {
     position: relative; display: flex; align-items: center; justify-content: center;
-    min-height: 240px; padding: 18px; background: #323a46; overflow: auto;
+    min-height: 240px; padding: 18px; background: #cfd6de; overflow: auto;
   }
+  body[data-bg="dark"] .stage { background: #323a46; }
   body[data-bg="arena"] .stage { background: #2c353a; }
   body[data-bg="light"] .stage { background: #cfd6de; }
   body[data-bg="check"] .stage {
@@ -59,7 +60,7 @@
   }
   .inset1x {
     position: absolute; top: 8px; left: 8px;
-    background: rgba(20, 24, 32, 0.8); border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(20, 24, 32, 0.85); border: 1px solid rgba(255,255,255,0.18);
     border-radius: 6px; padding: 2px; display: flex; flex-direction: column; align-items: center;
   }
   .inset1x img { width: 96px; height: 96px; image-rendering: pixelated; display: block; }
@@ -87,15 +88,15 @@
   .sheet-img { min-width: 880px; width: 100%; }
 </style>
 </head>
-<body data-bg="dark" style="--zoom: 4;">
+<body data-bg="light" style="--zoom: 4;">
 <main>
   <div class="nav">
     <a href="../">← 게임 시안 목록</a>
     <a href="../player-boss-rush-96px/">← 앞 판 (전체 체형 S1~S4 비교)</a>
   </div>
-  <h1>S3 보스전 Idle — 거북목 교정 비교 (96×96)</h1>
+  <h1>S3 보스전 Idle — 목 빈 공간 이동 교정 (96×96)</h1>
   <p class="lead">
-    고르신 <strong>S3 (보스전 컴뱃 레디)</strong> 체형과 옷·얼굴 디테일은 그대로 두고, 거북목 착시의 원인 2가지(① 오른쪽 아래로 기울어진 목 기둥 → <strong>수직 목으로 재구축</strong>, ② 귀 높이까지 솟은 등 뒤 후드 → <strong>어깨선 높이로 단정하게 낮춤</strong>)를 3단계로 교정했습니다.
+    <strong>S3 기존 원형(후드·얼굴·목 형태)은 전혀 건드리지 않고</strong>, 밝은 배경에서 드러난 목 왼쪽·바닥의 24px 투명 구멍 자리로 원본 머리+목만 정확히 이동한 뒤 오른쪽 칼라 안쪽 틈과 바지 외곽 1px 톱니만 깔끔하게 마감했습니다. (구멍·마감 확인이 쉽도록 기본 배경을 <strong>밝은 배경</strong>으로 열어 두었습니다.)
   </p>
 
   <div class="toolbar">
@@ -109,9 +110,9 @@
     </div>
     <div class="grp" id="bg-grp">
       <span>배경 톤:</span>
-      <button class="btn active" data-bg="dark">슬레이트 다크</button>
+      <button class="btn active" data-bg="light">밝은 배경</button>
+      <button class="btn" data-bg="dark">슬레이트 다크</button>
       <button class="btn" data-bg="arena">아레나 딥틸</button>
-      <button class="btn" data-bg="light">밝은 배경</button>
       <button class="btn" data-bg="check">투명 체커</button>
     </div>
   </div>
@@ -124,51 +125,51 @@
       </div>
       <div class="meta">
         <div class="title-row"><span class="code">Before</span><span class="title">S3 기존</span><span class="badge badge-base">비교 기준</span></div>
-        <div class="sub">앞으로 기운 사선 목 + 높게 솟은 등 뒤 후드 (거북목 느낌)</div>
-        <div class="foot"><span>40×89px</span><a class="dl" href="S3-before.png" download="S3-before-96x96.png">PNG 저장</a></div>
+        <div class="sub">목 왼쪽·바닥 24px 투명 구멍 + 목이 오른쪽으로 밀려난 상태</div>
+        <div class="foot"><span>40×89px · 구멍 24px</span><a class="dl" href="S3-before.png" download="S3-before-96x96.png">PNG 저장</a></div>
       </div>
     </article>
 
     <article class="card">
       <div class="stage">
-        <img class="spr-main" src="S3-1.png" alt="S3-1 자연 교정">
-        <div class="inset1x"><img src="S3-1.png" alt="1x"><span>1x</span></div>
+        <img class="spr-main" src="S3-fix-A.png" alt="A 목 -2px, 아래 +1px">
+        <div class="inset1x"><img src="S3-fix-A.png" alt="1x"><span>1x</span></div>
       </div>
       <div class="meta">
-        <div class="title-row"><span class="code">S3-1</span><span class="title">자연 교정 (전투 긴장감)</span></div>
-        <div class="sub">수직 목 + 뒤후드 -2px · 보스전 앞쪽으로 살짝 집중한 균형</div>
-        <div class="foot"><span>39×90px</span><a class="dl" href="S3-1.png" download="S3-1-자연교정-96x96.png">PNG 저장</a></div>
+        <div class="title-row"><span class="code">A</span><span class="title">왼쪽 -2px · 아래 +1px</span></div>
+        <div class="sub">빈 공간 채움 + 원본 S3 실루엣 변화 최소 · 틈새·바지 1px 정리</div>
+        <div class="foot"><span>39×88px · 구멍 0px</span><a class="dl" href="S3-fix-A.png" download="S3-fix-A-96x96.png">PNG 저장</a></div>
       </div>
     </article>
 
     <article class="card">
       <div class="stage">
-        <img class="spr-main" src="S3-2.png" alt="S3-2 정석 바른 자세">
-        <div class="inset1x"><img src="S3-2.png" alt="1x"><span>1x</span></div>
+        <img class="spr-main" src="S3-fix-B.png" alt="B 목 -3px, 아래 +1px">
+        <div class="inset1x"><img src="S3-fix-B.png" alt="1x"><span>1x</span></div>
       </div>
       <div class="meta">
-        <div class="title-row"><span class="code">S3-2</span><span class="title">정석 바른 자세</span><span class="badge badge-rec">추천</span></div>
-        <div class="sub">수직 목 + 뒤후드 -3px + 척추-어깨 수직 정렬 · 가장 자연스럽고 반듯함</div>
-        <div class="foot"><span>39×91px</span><a class="dl" href="S3-2.png" download="S3-2-정석바른자세-96x96.png">PNG 저장</a></div>
+        <div class="title-row"><span class="code">B</span><span class="title">왼쪽 -3px · 아래 +1px</span><span class="badge badge-rec">추천</span></div>
+        <div class="sub">빈 공간 완전 밀착 · 목이 후드 칼라 중앙에 쏙 안착한 가장 깔끔한 밸런스</div>
+        <div class="foot"><span>39×88px · 구멍 0px</span><a class="dl" href="S3-fix-B.png" download="S3-fix-B-96x96.png">PNG 저장</a></div>
       </div>
     </article>
 
     <article class="card">
       <div class="stage">
-        <img class="spr-main" src="S3-3.png" alt="S3-3 당당한 히어로 자세">
-        <div class="inset1x"><img src="S3-3.png" alt="1x"><span>1x</span></div>
+        <img class="spr-main" src="S3-fix-C.png" alt="C 목 -3px, 높이 유지">
+        <div class="inset1x"><img src="S3-fix-C.png" alt="1x"><span>1x</span></div>
       </div>
       <div class="meta">
-        <div class="title-row"><span class="code">S3-3</span><span class="title">당당한 히어로 자세</span></div>
-        <div class="sub">고개를 한 칸 더 뒤로 세워 가장 꼿꼿하고 여유 있는 스탠딩</div>
-        <div class="foot"><span>39×91px</span><a class="dl" href="S3-3.png" download="S3-3-히어로자세-96x96.png">PNG 저장</a></div>
+        <div class="title-row"><span class="code">C</span><span class="title">왼쪽 -3px · 높이 유지</span></div>
+        <div class="sub">원본 키(89px) 유지하며 왼쪽 빈 공간으로만 이동 + 목 바닥 틈 메움</div>
+        <div class="foot"><span>39×89px · 구멍 0px</span><a class="dl" href="S3-fix-C.png" download="S3-fix-C-96x96.png">PNG 저장</a></div>
       </div>
     </article>
   </div>
 
-  <h2>전신 5x + 목·어깨 클로즈업 비교 (수직 척추선 대조)</h2>
+  <h2>밝은 배경 5x 전신 + 6x 목·칼라 클로즈업 검수 시트</h2>
   <div class="panel">
-    <img class="sheet-img" src="compare-sheet.png" alt="S3 거북목 교정 비교 시트">
+    <img class="sheet-img" src="compare-sheet.png" alt="밝은 배경 목 이동 교정 비교 시트">
   </div>
 </main>
 <script>
