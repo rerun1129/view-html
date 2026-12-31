@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S3 보스전 Idle — 거북목 교정 비교 (96×96)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #141820; color: #e8edf5;
+    font: 15px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    word-break: keep-all; color-scheme: dark;
+  }
+  main { max-width: 1240px; margin: auto; padding: 20px 16px 72px; }
+  .nav { margin-bottom: 10px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .nav a { color: #8fd0e6; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 34px 0 10px; padding-top: 16px; border-top: 1px solid #2b3444; }
+  .lead { color: #a3b1c4; margin: 0 0 16px; max-width: 68em; font-size: 14px; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 10px 14px; margin-bottom: 16px;
+    background: #1c222e; border: 1px solid #2e3748; border-radius: 10px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #9aa8bc; }
+  .btn {
+    padding: 5px 11px; border-radius: 6px; border: 1px solid #384357;
+    background: #252d3d; color: #dce4f0; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .btn:hover { background: #303b50; }
+  .btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    background: #1c222e; border: 1px solid #2e3748; border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .stage {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 240px; padding: 18px; background: #323a46; overflow: auto;
+  }
+  body[data-bg="arena"] .stage { background: #2c353a; }
+  body[data-bg="light"] .stage { background: #cfd6de; }
+  body[data-bg="check"] .stage {
+    background-color: #2b313c;
+    background-image:
+      linear-gradient(45deg, #3b4454 25%, transparent 25%),
+      linear-gradient(-45deg, #3b4454 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #3b4454 75%),
+      linear-gradient(-45deg, transparent 75%, #3b4454 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .spr-main {
+    width: calc(96px * var(--zoom, 4));
+    height: calc(96px * var(--zoom, 4));
+    image-rendering: pixelated; display: block; flex-shrink: 0;
+  }
+  .inset1x {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(20, 24, 32, 0.8); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 2px; display: flex; flex-direction: column; align-items: center;
+  }
+  .inset1x img { width: 96px; height: 96px; image-rendering: pixelated; display: block; }
+  .inset1x span { font-size: 10px; color: #b5c2d4; margin-top: -8px; padding-bottom: 2px; }
+  .meta { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .code { font-weight: 700; font-size: 13px; padding: 1px 7px; border-radius: 4px; background: #2c3547; color: #e8eef7; }
+  .title { font-weight: 700; font-size: 15px; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  .badge-rec { background: #2563eb; color: #fff; }
+  .badge-base { background: #475569; color: #e2e8f0; }
+  .sub { font-size: 13px; color: #a7b4c7; }
+  .foot {
+    margin-top: auto; padding-top: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px; color: #8c99ad; font-family: ui-monospace, Consolas, monospace;
+  }
+  .dl { color: #8fd0e6; text-decoration: none; font-family: inherit; }
+  .dl:hover { text-decoration: underline; }
+  .panel {
+    background: #1c222e; border: 1px solid #2e3748; border-radius: 12px;
+    padding: 14px; overflow-x: auto;
+  }
+  .panel img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; }
+  .sheet-img { min-width: 880px; width: 100%; }
+</style>
+</head>
+<body data-bg="dark" style="--zoom: 4;">
+<main>
+  <div class="nav">
+    <a href="../">← 게임 시안 목록</a>
+    <a href="../player-boss-rush-96px/">← 앞 판 (전체 체형 S1~S4 비교)</a>
+  </div>
+  <h1>S3 보스전 Idle — 거북목 교정 비교 (96×96)</h1>
+  <p class="lead">
+    고르신 <strong>S3 (보스전 컴뱃 레디)</strong> 체형과 옷·얼굴 디테일은 그대로 두고, 거북목 착시의 원인 2가지(① 오른쪽 아래로 기울어진 목 기둥 → <strong>수직 목으로 재구축</strong>, ② 귀 높이까지 솟은 등 뒤 후드 → <strong>어깨선 높이로 단정하게 낮춤</strong>)를 3단계로 교정했습니다.
+  </p>
+
+  <div class="toolbar">
+    <div class="grp" id="zoom-grp">
+      <span>확대 배율:</span>
+      <button class="btn" data-zoom="1">1x (96px)</button>
+      <button class="btn" data-zoom="2">2x (FHD)</button>
+      <button class="btn" data-zoom="3">3x</button>
+      <button class="btn active" data-zoom="4">4x</button>
+      <button class="btn" data-zoom="5">5x</button>
+    </div>
+    <div class="grp" id="bg-grp">
+      <span>배경 톤:</span>
+      <button class="btn active" data-bg="dark">슬레이트 다크</button>
+      <button class="btn" data-bg="arena">아레나 딥틸</button>
+      <button class="btn" data-bg="light">밝은 배경</button>
+      <button class="btn" data-bg="check">투명 체커</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="stage">
+        <img class="spr-main" src="S3-before.png" alt="S3 기존">
+        <div class="inset1x"><img src="S3-before.png" alt="1x"><span>1x</span></div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">Before</span><span class="title">S3 기존</span><span class="badge badge-base">비교 기준</span></div>
+        <div class="sub">앞으로 기운 사선 목 + 높게 솟은 등 뒤 후드 (거북목 느낌)</div>
+        <div class="foot"><span>40×89px</span><a class="dl" href="S3-before.png" download="S3-before-96x96.png">PNG 저장</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <img class="spr-main" src="S3-1.png" alt="S3-1 자연 교정">
+        <div class="inset1x"><img src="S3-1.png" alt="1x"><span>1x</span></div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">S3-1</span><span class="title">자연 교정 (전투 긴장감)</span></div>
+        <div class="sub">수직 목 + 뒤후드 -2px · 보스전 앞쪽으로 살짝 집중한 균형</div>
+        <div class="foot"><span>39×90px</span><a class="dl" href="S3-1.png" download="S3-1-자연교정-96x96.png">PNG 저장</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <img class="spr-main" src="S3-2.png" alt="S3-2 정석 바른 자세">
+        <div class="inset1x"><img src="S3-2.png" alt="1x"><span>1x</span></div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">S3-2</span><span class="title">정석 바른 자세</span><span class="badge badge-rec">추천</span></div>
+        <div class="sub">수직 목 + 뒤후드 -3px + 척추-어깨 수직 정렬 · 가장 자연스럽고 반듯함</div>
+        <div class="foot"><span>39×91px</span><a class="dl" href="S3-2.png" download="S3-2-정석바른자세-96x96.png">PNG 저장</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <img class="spr-main" src="S3-3.png" alt="S3-3 당당한 히어로 자세">
+        <div class="inset1x"><img src="S3-3.png" alt="1x"><span>1x</span></div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">S3-3</span><span class="title">당당한 히어로 자세</span></div>
+        <div class="sub">고개를 한 칸 더 뒤로 세워 가장 꼿꼿하고 여유 있는 스탠딩</div>
+        <div class="foot"><span>39×91px</span><a class="dl" href="S3-3.png" download="S3-3-히어로자세-96x96.png">PNG 저장</a></div>
+      </div>
+    </article>
+  </div>
+
+  <h2>전신 5x + 목·어깨 클로즈업 비교 (수직 척추선 대조)</h2>
+  <div class="panel">
+    <img class="sheet-img" src="compare-sheet.png" alt="S3 거북목 교정 비교 시트">
+  </div>
+</main>
+<script>
+  document.getElementById('zoom-grp').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-zoom]');
+    if (!b) return;
+    document.body.style.setProperty('--zoom', b.dataset.zoom);
+    document.querySelectorAll('#zoom-grp .btn').forEach(x => x.classList.toggle('active', x === b));
+  });
+  document.getElementById('bg-grp').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-bg]');
+    if (!b) return;
+    document.body.dataset.bg = b.dataset.bg;
+    document.querySelectorAll('#bg-grp .btn').forEach(x => x.classList.toggle('active', x === b));
+  });
+</script>
+</body>
+</html>
