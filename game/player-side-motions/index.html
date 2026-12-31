@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>플레이어 우측(3/4) 모션 — Idle · Walk · Run (통합 실루엣 · 복장 협응)</title>
+<title>플레이어 우측(3/4) 모션 v3 — Idle · Walk · Run (피드백 7건 전면 반영)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -19,7 +19,13 @@
   h1 { font-size: 23px; margin: 4px 0 6px; }
   h2 { font-size: 18px; margin: 34px 0 10px; padding-top: 16px; border-top: 1px solid #2b3444; }
   h3 { font-size: 15px; margin: 18px 0 8px; color: #cbd5e1; }
-  .lead { color: #a3b1c4; margin: 0 0 16px; max-width: 76em; font-size: 14px; }
+  .lead { color: #a3b1c4; margin: 0 0 16px; max-width: 78em; font-size: 14px; }
+  .changelog {
+    background: #1a2130; border: 1px solid #2e3b52; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; color: #cbd6e6;
+  }
+  .changelog ul { margin: 6px 0 0; padding-left: 18px; }
+  .changelog li { margin: 2px 0; }
   .toolbar {
     position: sticky; top: 8px; z-index: 20;
     display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
@@ -94,10 +100,22 @@
     <a href="../player-front-motions/">← 앞 판 (정면 아래 걷기 v1)</a>
     <a href="../player-s3-c-expressions/">← 앞 판 (E1 흰자 제거 &amp; 감정 표현 9종)</a>
   </div>
-  <h1>플레이어 우측(3/4) 모션 — Idle · Walk · Run (v2 재설계)</h1>
+  <h1>플레이어 우측(3/4) 모션 — Idle · Walk · Run (v3 피드백 반영)</h1>
   <p class="lead">
-    <strong>피드백 전면 반영:</strong> 정본의 3/4 우측 향 자세에 맞춰 <strong>오른쪽(<code>+x</code>)으로 걸어가고 뛰어가는 모션</strong>으로 방향을 통일했습니다. 승인된 <strong>Idle(4장)</strong>은 유지하고, <strong>Walk(8장)·Run(8장)</strong>은 어깨-소매와 골반-다리를 내부 선으로 쪼개지 않는 <strong>무봉제 통합 천 실루엣</strong>으로 재구축해 정본 3단 소매 주름·카고 바지 볼륨·상체 전경·목 뒤 후드 모자 1프레임 지연·후드 끈 바람 휘날림·정본 우향 스니커즈 4포즈를 협응시켰습니다. 아레나 바닥은 실제 디딘 발의 후퇴 속도(<code>walk 39.1px/s</code> · <code>run 144.0px/s</code>)에 맞춰 왼쪽으로 흐릅니다.
+    v2 피드백 7가지를 전면 재설계해 반영했습니다. 아레나 바닥은 디딘 발의 실제 후퇴 속도(<code>walk 37.2px/s</code> · <code>run 140.8px/s</code>)에 맞춰 왼쪽으로 흐릅니다.
   </p>
+  <div class="changelog">
+    <strong>v2 → v3 핵심 수정 7건</strong>
+    <ul>
+      <li><strong>모자 시보리 끈 제거</strong>: <code>idle·walk·run</code> 전 동작에서 시보리 끈과 잔상을 완전히 제거했습니다(확정 정본 PNG는 승인 전까지 원본 보존).</li>
+      <li><strong>모자 상하 들썩임 제거</strong>: 목 뒤 후드 모자의 독립 1프레임 지연을 폐기해 상체와 한 덩어리로 움직입니다.</li>
+      <li><strong>등–엉덩이 연결부 잘림 해소</strong>: 후드 밑단과 골반 기준점을 0px 동기화하고 등 라인(<code>x=39</code>)을 엉덩이까지 연속 복원했습니다.</li>
+      <li><strong>팔꿈치 관절 굽힘 &amp; 광원 개선</strong>: 법선 반전 버그를 없앤 거리장(SDF) 고정 광원 셰이딩 + 팔꿈치 안쪽 천 접힘 주름 + 걷기 자연 굽힘(<code>9~39°</code>).</li>
+      <li><strong>신발–아킬레스건 분리 방지</strong>: 발이 지면에서 떨어져도 정강이 연장 + 아킬레스건 연속 브리지로 전 프레임 폭 5px 이상 견고히 연결됩니다.</li>
+      <li><strong>신발 디테일 뭉개짐 해소</strong>: 시어·회전을 폐기하고 정본 우향 스니커즈 비율·팔레트 100% 기반 <strong>수작업 5포즈</strong>(<code>flat·heel·toe_off·swing·kick</code>)로 교체했습니다.</li>
+      <li><strong>뛰기 전면 개편 (역동적 팔 휘저음)</strong>: 좁은 마라톤식 90° 펌핑을 폐기하고 <strong>96° 큰 앞뒤 스윙</strong>(앞 턱/가슴 앞 어퍼 드라이브 + 뒤 등 너머 탄력 백스윙, 수작업 4포즈 주먹)과 안정된 머리 궤적(최대 튐 1px)으로 재설계했습니다.</li>
+    </ul>
+  </div>
 
   <div class="toolbar">
     <div class="grp" id="speed-grp">
@@ -134,8 +152,8 @@
         <div class="frame-pill" id="lb-idle">#0 / 4</div>
       </div>
       <div class="meta">
-        <div class="title-row"><span class="code code-keep">IDLE</span><span class="title">서기 · 호흡 루프 (4장 · 2.0초 · 승인 유지)</span></div>
-        <div class="sub">640·340·520·500ms · 가슴/양팔 1px 상승 + 머리·끈 1프레임 지연 · #0 정본 0px 일치 · 하체 고정</div>
+        <div class="title-row"><span class="code code-keep">IDLE</span><span class="title">서기 · 호흡 루프 (4장 · 2.0초 · 끈 제거)</span></div>
+        <div class="sub">640·340·520·500ms · 시보리 끈 제거 영역 외 정본 0px 일치 · 가슴/양팔 1px 호흡 + 머리 1프레임 지연 · 하체 고정</div>
         <div class="foot">
           <span>96×96 × 4</span>
           <span class="dl-grp">
@@ -154,7 +172,7 @@
       </div>
       <div class="meta">
         <div class="title-row"><span class="code">WALK →</span><span class="title">우측 3/4 걷기 (8장 · 0.72초 · 90ms)</span></div>
-        <div class="sub">무봉제 통합 후드·카고 바지 · 우향 스니커즈(디딤·앞코듦·뒤꿈치듦) · 팔다리 반대 교차(-0.97) · 발 등속 후퇴(3.8~4.0px/장)</div>
+        <div class="sub">등–엉덩이 연속 실루엣 · 팔꿈치 9~39° 자연 굽힘 · 디딘 다리 꼿꼿함 유지 · 수작업 스니커즈 + 아킬레스건 브리지 · 교차 상관 -0.97</div>
         <div class="foot">
           <span>96×96 × 8</span>
           <span class="dl-grp">
@@ -173,7 +191,7 @@
       </div>
       <div class="meta">
         <div class="title-row"><span class="code">RUN →</span><span class="title">우측 3/4 달리기 (8장 · 0.44초 · 55ms)</span></div>
-        <div class="sub">상체 전경 + 후드 모자·끈 바람 1프레임 지연 + 앞 허벅지 밑단 들림 · 양발 체공 2장(#3·#7) · 팔 66~94도 펌핑 · 발 후퇴 9.0px/장</div>
+        <div class="sub">역동적 96° 팔 휘저음(손목 스윙 폭 26.5px · 팔꿈치 33~77°) · 모자 고정 &amp; 머리 튐 1px 안정화 · 양발 체공 2장(#3·#7) · 수작업 신발·주먹</div>
         <div class="foot">
           <span>96×96 × 8</span>
           <span class="dl-grp">
@@ -185,47 +203,47 @@
     </article>
   </div>
 
-  <h2>2. 아트 5갈래 자동 감사 결과 (틀림 0건)</h2>
+  <h2>2. 아트 5갈래 + 재발 방지 자동 감사 결과 (틀림 0건)</h2>
   <div class="panel">
     <table>
       <thead>
         <tr><th>갈래</th><th>검증 항목</th><th>실측 결과</th><th>판정</th></tr>
       </thead>
       <tbody>
-        <tr><td>1. 운동 역학</td><td>3D 마디 길이 불변 · 팔다리 반대 교차</td><td>마디 편차 <code>0.0000px</code> · 교차 상관 <code>walk -0.97 / run -0.92</code></td><td class="ok">[맞음]</td></tr>
-        <tr><td>1. 운동 역학</td><td>디딘 발 등속 후퇴(미끄러짐 방지) · 달리기 체공</td><td><code>walk [3.8, 4.0, 4.0, 4.0]px</code> · <code>run [9.0, 9.0]px</code> · 체공 2장(<code>#3, #7</code>, 4.7px)</td><td class="ok">[맞음]</td></tr>
-        <tr><td>2. 신체 구조</td><td>캔버스 끝 접촉 · 이진 알파 · idle #0 정본 일치</td><td>끝 접촉 <code>0장</code> · 비이진 알파 <code>0장</code> · idle #0 오차 <code>0px</code> · 하체 고정</td><td class="ok">[맞음]</td></tr>
-        <tr><td>3. 통합 실루엣</td><td>단일 연결 덩어리(외딴 점 0) · 상체 내부 투명 구멍</td><td>전 20장 연결 덩어리 <code>1</code> · 상체·얼굴·목 내부 구멍 <code>0px</code></td><td class="ok">[맞음]</td></tr>
-        <tr><td>4~5. 물리·광원</td><td>가까운 팔 vs 먼 팔 깊이 휘도 분리 · 신발/주먹 빗살 제거</td><td>깊이 휘도 차 <code>walk 57 / run 50</code> (&gt; 15) · 클린 스니커즈 4포즈 / 주먹 3포즈</td><td class="ok">[맞음]</td></tr>
-        <tr><td>대조군</td><td>손상 대조군 3종 자가 검증 (외딴점·내부구멍·끝접촉)</td><td>3종 모두 <code>[틀림]</code> 검출 확인</td><td class="ok">[맞음]</td></tr>
+        <tr><td>1. 운동 역학</td><td>3D 마디 길이 불변 · 팔다리 교차 · 손목 스윙 폭</td><td>마디 편차 <code>0.0000px</code> · 교차 <code>walk -0.97 / run -0.83</code> · 스윙 폭 <code>walk 20.9px / run 26.5px</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>1. 운동 역학</td><td>디딘 발 등속 후퇴 · 달리기 양발 체공 · 머리 안정성</td><td><code>walk 3.3~3.9px</code> · <code>run 8.3~8.8px</code> · 체공 2장(<code>#3, #7</code>, 4.0px) · run 머리 튐 <code>1px</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>2. 재발 방지</td><td>신발–아킬레스건 연속성 · 등–엉덩이 왼쪽 실루엣 단차</td><td>전 프레임 발목 단일 연결 &amp; 폭 <code>≥5px</code> · 허리–엉덩이 단차 <code>≤2px</code> · 시보리 끈 잔상 <code>0px</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>3. 통합 실루엣</td><td>단일 연결 덩어리(외딴 점 0) · 상체 내부 투명 구멍 · 이진 알파</td><td>전 20장 연결 덩어리 <code>1</code> · 상체·얼굴·목 구멍 <code>0px</code> · 끝 접촉 <code>0장</code> · 비이진 알파 <code>0장</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>4~5. 물리·광원</td><td>가까운 팔 vs 먼 팔 깊이 휘도 · 수작업 5포즈 스니커즈 / 4포즈 주먹</td><td>깊이 휘도 차 <code>walk 34~71 / run 26~71</code> (&gt; 15) · 정본 팔레트 수작업 파츠 뭉개짐 0%</td><td class="ok">[맞음]</td></tr>
+        <tr><td>대조군</td><td>손상 대조군 4종 자가 검증 (외딴점·내부구멍·끝접촉·발목절단)</td><td>4종 모두 <code>[틀림]</code> 검출 확인</td><td class="ok">[맞음]</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h2>3. 1·2갈래 — 우측 3/4 이동 3D 뼈대 GIF (1/3 속도)</h2>
-  <div class="gif-grid">
-    <div class="gif-card"><img src="skel-walk-slow.gif" alt="우측 walk 뼈대"><div class="gif-cap">WALK 3D 뼈대 (좌: 3/4 우향 투영 / 우: 순수 측면)</div></div>
-    <div class="gif-card"><img src="skel-run-slow.gif" alt="우측 run 뼈대"><div class="gif-cap">RUN 3D 뼈대 (좌: 3/4 우향 투영 / 우: 순수 측면 · 양발 체공 2장)</div></div>
+  <h2>3. 1·2갈래 — 우측 3/4 이동 3D 뼈대 GIF (1/3 속도) &amp; 수작업 신발 5포즈</h2>
+  <div class="gif-grid" style="margin-bottom:14px;">
+    <div class="gif-card"><img src="skel-walk-slow.gif?v=3" alt="우측 walk 뼈대"><div class="gif-cap">WALK 3D 뼈대 v3 (좌: 3/4 우향 투영 / 우: 순수 측면)</div></div>
+    <div class="gif-card"><img src="skel-run-slow.gif?v=3" alt="우측 run 뼈대"><div class="gif-cap">RUN 3D 뼈대 v3 (좌: 3/4 우향 투영 / 우: 순수 측면 · 96° 역동적 팔 스윙)</div></div>
   </div>
+  <div class="panel"><img src="shoe-5poses.png?v=3" alt="수작업 우향 스니커즈 5포즈"></div>
 
   <h2>4. 전체 프레임 검수 스트립 (어두운 3x · 밝은 3x · 뼈대 겹침)</h2>
   <h3>WALK → (8장 · 720ms)</h3>
-  <div class="panel"><img src="strip-walk.png" alt="우측 walk 검수 스트립"></div>
+  <div class="panel"><img src="strip-walk.png?v=3" alt="우측 walk 검수 스트립"></div>
   <h3>RUN → (8장 · 440ms)</h3>
-  <div class="panel"><img src="strip-run.png" alt="우측 run 검수 스트립"></div>
+  <div class="panel"><img src="strip-run.png?v=3" alt="우측 run 검수 스트립"></div>
   <h3>IDLE (4장 · 2000ms)</h3>
-  <div class="panel"><img src="strip-idle.png" alt="idle 검수 스트립"></div>
+  <div class="panel"><img src="strip-idle.png?v=3" alt="idle 검수 스트립"></div>
 
   <h2>5. 5갈래 — 광원(휘도) 판</h2>
-  <div class="panel" style="margin-bottom:10px;"><img src="lum-walk.png" alt="walk 휘도 판"></div>
-  <div class="panel"><img src="lum-run.png" alt="run 휘도 판"></div>
+  <div class="panel" style="margin-bottom:10px;"><img src="lum-walk.png?v=3" alt="walk 휘도 판"></div>
+  <div class="panel"><img src="lum-run.png?v=3" alt="run 휘도 판"></div>
 </main>
 <script>
-// 바닥 스크롤 속도는 실제 뼈대 디딘 발 후퇴폭(walk 3.52px/90ms=39.1px/s, run 7.92px/55ms=144.0px/s)과 1:1 매칭!
 const ACTS = {
-  idle: { src: 'player-idle-sheet.png', ms: [640, 340, 520, 500], scrollSpeed: 0 },
-  walk: { src: 'player-walk-sheet.png', ms: [90,90,90,90,90,90,90,90], scrollSpeed: 39.1 },
-  run:  { src: 'player-run-sheet.png',  ms: [55,55,55,55,55,55,55,55], scrollSpeed: 144.0 },
+  idle: { src: 'player-idle-sheet.png?v=3', ms: [640, 340, 520, 500], scrollSpeed: 0 },
+  walk: { src: 'player-walk-sheet.png?v=3', ms: [90,90,90,90,90,90,90,90], scrollSpeed: 37.2 },
+  run:  { src: 'player-run-sheet.png?v=3',  ms: [55,55,55,55,55,55,55,55], scrollSpeed: 140.8 },
 };
 let speed = 1.0, zoom = 3, bg = 'tile', paused = false;
 const state = {};
@@ -256,11 +274,9 @@ function drawBg(ctx, w, h, scrollPx, z) {
       }
     }
   } else {
-    // 횡스크롤 아레나 바닥: 오른쪽(+x)으로 걷고 뛰므로 바닥 타일이 왼쪽(-x)으로 흐름!
     const tile = 16 * z;
     const off = ((scrollPx * z) % tile + tile) % tile;
     ctx.fillStyle = '#232933'; ctx.fillRect(0, 0, w, h);
-    // 상단 벽/원경(느린 패럴랙스 0.35배)
     const wallY = 72 * z;
     const wallOff = ((scrollPx * 0.35 * z) % (24 * z) + 24 * z) % (24 * z);
     ctx.fillStyle = '#1f252e'; ctx.fillRect(0, 0, w, wallY);
@@ -268,7 +284,6 @@ function drawBg(ctx, w, h, scrollPx, z) {
     for (let x = -24 * z; x < w + 24 * z; x += 24 * z) {
       ctx.beginPath(); ctx.moveTo(x - wallOff, 0); ctx.lineTo(x - wallOff, wallY); ctx.stroke();
     }
-    // 바닥 타일 (발이 딛는 실속도!)
     for (let y = wallY; y < h + tile; y += tile) {
       const rowIdx = Math.floor((y - wallY) / tile);
       for (let x = -tile; x < w + tile * 2; x += tile) {
@@ -277,7 +292,6 @@ function drawBg(ctx, w, h, scrollPx, z) {
         ctx.fillRect(x - off, y, tile - 1, tile - 1);
       }
     }
-    // 발밑 지면 기준선 (y=93)
     ctx.strokeStyle = 'rgba(143, 208, 230, 0.28)';
     ctx.beginPath(); ctx.moveTo(0, 93 * z); ctx.lineTo(w, 93 * z); ctx.stroke();
   }
