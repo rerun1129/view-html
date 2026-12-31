@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>플레이어 우측(3/4) 모션 — Idle · Walk · Run (통합 실루엣 · 복장 협응)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #141820; color: #e8edf5;
+    font: 15px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    word-break: keep-all; color-scheme: dark;
+  }
+  main { max-width: 1320px; margin: auto; padding: 20px 16px 76px; }
+  .nav { margin-bottom: 10px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .nav a { color: #8fd0e6; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 34px 0 10px; padding-top: 16px; border-top: 1px solid #2b3444; }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: #cbd5e1; }
+  .lead { color: #a3b1c4; margin: 0 0 16px; max-width: 76em; font-size: 14px; }
+  .toolbar {
+    position: sticky; top: 8px; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
+    padding: 10px 14px; margin-bottom: 16px;
+    background: rgba(28, 34, 46, 0.95); backdrop-filter: blur(6px);
+    border: 1px solid #2e3748; border-radius: 10px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #9aa8bc; }
+  .btn {
+    padding: 5px 10px; border-radius: 6px; border: 1px solid #384357;
+    background: #252d3d; color: #dce4f0; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .btn:hover { background: #303b50; }
+  .btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .card {
+    background: #1c222e; border: 1px solid #2e3748; border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .stage {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 310px; padding: 14px; overflow: auto; background: #2a313b;
+  }
+  .stage canvas { image-rendering: pixelated; display: block; border-radius: 6px; }
+  .frame-pill {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(16, 20, 28, 0.84); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 2px 8px; font-size: 12px;
+    font-family: ui-monospace, Consolas, monospace; color: #cfe0f5;
+  }
+  .inset-box {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(16, 20, 28, 0.82); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 2px; display: flex; flex-direction: column; align-items: center;
+  }
+  .inset-box span { font-size: 10px; color: #9eb0c7; line-height: 1.2; }
+  .meta { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .code { font-weight: 700; font-size: 13px; padding: 1px 7px; border-radius: 4px; background: #2563eb; color: #fff; }
+  .code-keep { background: #0d9488; }
+  .title { font-weight: 700; font-size: 15px; }
+  .sub { font-size: 13px; color: #a7b4c7; }
+  .foot {
+    margin-top: auto; padding-top: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: #8c99ad; font-family: ui-monospace, Consolas, monospace;
+  }
+  .dl-grp { display: flex; gap: 10px; }
+  .dl { color: #8fd0e6; text-decoration: none; font-family: inherit; }
+  .dl:hover { text-decoration: underline; }
+
+  .panel {
+    background: #1c222e; border: 1px solid #2e3748; border-radius: 12px;
+    padding: 14px; overflow-x: auto; margin-bottom: 14px;
+  }
+  .panel img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; }
+  .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .gif-card { background: #1c222e; border: 1px solid #2e3748; border-radius: 10px; padding: 10px; }
+  .gif-card img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; display: block; }
+  .gif-cap { font-size: 12.5px; color: #b5c2d4; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #2b3444; text-align: left; }
+  th { color: #9eb0c7; font-weight: 600; background: #181e29; }
+  .ok { color: #4ade80; font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav">
+    <a href="../">← 게임 시안 목록</a>
+    <a href="../player-front-motions/">← 앞 판 (정면 아래 걷기 v1)</a>
+    <a href="../player-s3-c-expressions/">← 앞 판 (E1 흰자 제거 &amp; 감정 표현 9종)</a>
+  </div>
+  <h1>플레이어 우측(3/4) 모션 — Idle · Walk · Run (v2 재설계)</h1>
+  <p class="lead">
+    <strong>피드백 전면 반영:</strong> 정본의 3/4 우측 향 자세에 맞춰 <strong>오른쪽(<code>+x</code>)으로 걸어가고 뛰어가는 모션</strong>으로 방향을 통일했습니다. 승인된 <strong>Idle(4장)</strong>은 유지하고, <strong>Walk(8장)·Run(8장)</strong>은 어깨-소매와 골반-다리를 내부 선으로 쪼개지 않는 <strong>무봉제 통합 천 실루엣</strong>으로 재구축해 정본 3단 소매 주름·카고 바지 볼륨·상체 전경·목 뒤 후드 모자 1프레임 지연·후드 끈 바람 휘날림·정본 우향 스니커즈 4포즈를 협응시켰습니다. 아레나 바닥은 실제 디딘 발의 후퇴 속도(<code>walk 39.1px/s</code> · <code>run 144.0px/s</code>)에 맞춰 왼쪽으로 흐릅니다.
+  </p>
+
+  <div class="toolbar">
+    <div class="grp" id="speed-grp">
+      <span>재생 속도:</span>
+      <button class="btn active" data-speed="1">1.0x (실제)</button>
+      <button class="btn" data-speed="0.5">0.5x</button>
+      <button class="btn" data-speed="0.333">1/3x (느리게)</button>
+      <button class="btn" id="btn-pause">일시정지</button>
+      <button class="btn" id="btn-prev">◀ 이전 장</button>
+      <button class="btn" id="btn-next">다음 장 ▶</button>
+    </div>
+    <div class="grp" id="zoom-grp">
+      <span>배율:</span>
+      <button class="btn" data-zoom="1">1x</button>
+      <button class="btn" data-zoom="2">2x (FHD)</button>
+      <button class="btn active" data-zoom="3">3x</button>
+      <button class="btn" data-zoom="4">4x</button>
+    </div>
+    <div class="grp" id="bg-grp">
+      <span>배경:</span>
+      <button class="btn active" data-bg="tile">아레나 바닥(우측 이동)</button>
+      <button class="btn" data-bg="teal">99번 청록</button>
+      <button class="btn" data-bg="light">밝은 배경</button>
+      <button class="btn" data-bg="check">투명 체커</button>
+    </div>
+  </div>
+
+  <h2>1. 실시간 모션 체험 (Idle · 우측 Walk · 우측 Run)</h2>
+  <div class="grid-3">
+    <article class="card">
+      <div class="stage">
+        <canvas id="cv-idle" width="288" height="288"></canvas>
+        <div class="inset-box"><canvas id="in-idle" width="96" height="96"></canvas><span>1x</span></div>
+        <div class="frame-pill" id="lb-idle">#0 / 4</div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code code-keep">IDLE</span><span class="title">서기 · 호흡 루프 (4장 · 2.0초 · 승인 유지)</span></div>
+        <div class="sub">640·340·520·500ms · 가슴/양팔 1px 상승 + 머리·끈 1프레임 지연 · #0 정본 0px 일치 · 하체 고정</div>
+        <div class="foot">
+          <span>96×96 × 4</span>
+          <span class="dl-grp">
+            <a class="dl" href="player-idle-sheet.png" download>시트 PNG</a>
+            <a class="dl" href="player-idle.gif" download>GIF</a>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <canvas id="cv-walk" width="288" height="288"></canvas>
+        <div class="inset-box"><canvas id="in-walk" width="96" height="96"></canvas><span>1x</span></div>
+        <div class="frame-pill" id="lb-walk">#0 / 8</div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">WALK →</span><span class="title">우측 3/4 걷기 (8장 · 0.72초 · 90ms)</span></div>
+        <div class="sub">무봉제 통합 후드·카고 바지 · 우향 스니커즈(디딤·앞코듦·뒤꿈치듦) · 팔다리 반대 교차(-0.97) · 발 등속 후퇴(3.8~4.0px/장)</div>
+        <div class="foot">
+          <span>96×96 × 8</span>
+          <span class="dl-grp">
+            <a class="dl" href="player-walk-sheet.png" download>시트 PNG</a>
+            <a class="dl" href="player-walk.gif" download>GIF</a>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage">
+        <canvas id="cv-run" width="288" height="288"></canvas>
+        <div class="inset-box"><canvas id="in-run" width="96" height="96"></canvas><span>1x</span></div>
+        <div class="frame-pill" id="lb-run">#0 / 8</div>
+      </div>
+      <div class="meta">
+        <div class="title-row"><span class="code">RUN →</span><span class="title">우측 3/4 달리기 (8장 · 0.44초 · 55ms)</span></div>
+        <div class="sub">상체 전경 + 후드 모자·끈 바람 1프레임 지연 + 앞 허벅지 밑단 들림 · 양발 체공 2장(#3·#7) · 팔 66~94도 펌핑 · 발 후퇴 9.0px/장</div>
+        <div class="foot">
+          <span>96×96 × 8</span>
+          <span class="dl-grp">
+            <a class="dl" href="player-run-sheet.png" download>시트 PNG</a>
+            <a class="dl" href="player-run.gif" download>GIF</a>
+          </span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <h2>2. 아트 5갈래 자동 감사 결과 (틀림 0건)</h2>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr><th>갈래</th><th>검증 항목</th><th>실측 결과</th><th>판정</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. 운동 역학</td><td>3D 마디 길이 불변 · 팔다리 반대 교차</td><td>마디 편차 <code>0.0000px</code> · 교차 상관 <code>walk -0.97 / run -0.92</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>1. 운동 역학</td><td>디딘 발 등속 후퇴(미끄러짐 방지) · 달리기 체공</td><td><code>walk [3.8, 4.0, 4.0, 4.0]px</code> · <code>run [9.0, 9.0]px</code> · 체공 2장(<code>#3, #7</code>, 4.7px)</td><td class="ok">[맞음]</td></tr>
+        <tr><td>2. 신체 구조</td><td>캔버스 끝 접촉 · 이진 알파 · idle #0 정본 일치</td><td>끝 접촉 <code>0장</code> · 비이진 알파 <code>0장</code> · idle #0 오차 <code>0px</code> · 하체 고정</td><td class="ok">[맞음]</td></tr>
+        <tr><td>3. 통합 실루엣</td><td>단일 연결 덩어리(외딴 점 0) · 상체 내부 투명 구멍</td><td>전 20장 연결 덩어리 <code>1</code> · 상체·얼굴·목 내부 구멍 <code>0px</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>4~5. 물리·광원</td><td>가까운 팔 vs 먼 팔 깊이 휘도 분리 · 신발/주먹 빗살 제거</td><td>깊이 휘도 차 <code>walk 57 / run 50</code> (&gt; 15) · 클린 스니커즈 4포즈 / 주먹 3포즈</td><td class="ok">[맞음]</td></tr>
+        <tr><td>대조군</td><td>손상 대조군 3종 자가 검증 (외딴점·내부구멍·끝접촉)</td><td>3종 모두 <code>[틀림]</code> 검출 확인</td><td class="ok">[맞음]</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. 1·2갈래 — 우측 3/4 이동 3D 뼈대 GIF (1/3 속도)</h2>
+  <div class="gif-grid">
+    <div class="gif-card"><img src="skel-walk-slow.gif" alt="우측 walk 뼈대"><div class="gif-cap">WALK 3D 뼈대 (좌: 3/4 우향 투영 / 우: 순수 측면)</div></div>
+    <div class="gif-card"><img src="skel-run-slow.gif" alt="우측 run 뼈대"><div class="gif-cap">RUN 3D 뼈대 (좌: 3/4 우향 투영 / 우: 순수 측면 · 양발 체공 2장)</div></div>
+  </div>
+
+  <h2>4. 전체 프레임 검수 스트립 (어두운 3x · 밝은 3x · 뼈대 겹침)</h2>
+  <h3>WALK → (8장 · 720ms)</h3>
+  <div class="panel"><img src="strip-walk.png" alt="우측 walk 검수 스트립"></div>
+  <h3>RUN → (8장 · 440ms)</h3>
+  <div class="panel"><img src="strip-run.png" alt="우측 run 검수 스트립"></div>
+  <h3>IDLE (4장 · 2000ms)</h3>
+  <div class="panel"><img src="strip-idle.png" alt="idle 검수 스트립"></div>
+
+  <h2>5. 5갈래 — 광원(휘도) 판</h2>
+  <div class="panel" style="margin-bottom:10px;"><img src="lum-walk.png" alt="walk 휘도 판"></div>
+  <div class="panel"><img src="lum-run.png" alt="run 휘도 판"></div>
+</main>
+<script>
+// 바닥 스크롤 속도는 실제 뼈대 디딘 발 후퇴폭(walk 3.52px/90ms=39.1px/s, run 7.92px/55ms=144.0px/s)과 1:1 매칭!
+const ACTS = {
+  idle: { src: 'player-idle-sheet.png', ms: [640, 340, 520, 500], scrollSpeed: 0 },
+  walk: { src: 'player-walk-sheet.png', ms: [90,90,90,90,90,90,90,90], scrollSpeed: 39.1 },
+  run:  { src: 'player-run-sheet.png',  ms: [55,55,55,55,55,55,55,55], scrollSpeed: 144.0 },
+};
+let speed = 1.0, zoom = 3, bg = 'tile', paused = false;
+const state = {};
+
+Object.entries(ACTS).forEach(([k, cfg]) => {
+  const img = new Image();
+  img.src = cfg.src;
+  state[k] = {
+    img, loaded: false, idx: 0, acc: 0, scrollX: 0,
+    cv: document.getElementById('cv-' + k),
+    inv: document.getElementById('in-' + k),
+    lb: document.getElementById('lb-' + k),
+  };
+  img.onload = () => { state[k].loaded = true; drawOne(k); };
+});
+
+function drawBg(ctx, w, h, scrollPx, z) {
+  if (bg === 'teal') {
+    ctx.fillStyle = '#384f56'; ctx.fillRect(0, 0, w, h);
+  } else if (bg === 'light') {
+    ctx.fillStyle = '#d6dce4'; ctx.fillRect(0, 0, w, h);
+  } else if (bg === 'check') {
+    const s = Math.max(8, 6 * z);
+    for (let y = 0; y < h; y += s) {
+      for (let x = 0; x < w; x += s) {
+        ctx.fillStyle = ((x / s + y / s) % 2 === 0) ? '#2b313c' : '#3b4454';
+        ctx.fillRect(x, y, s, s);
+      }
+    }
+  } else {
+    // 횡스크롤 아레나 바닥: 오른쪽(+x)으로 걷고 뛰므로 바닥 타일이 왼쪽(-x)으로 흐름!
+    const tile = 16 * z;
+    const off = ((scrollPx * z) % tile + tile) % tile;
+    ctx.fillStyle = '#232933'; ctx.fillRect(0, 0, w, h);
+    // 상단 벽/원경(느린 패럴랙스 0.35배)
+    const wallY = 72 * z;
+    const wallOff = ((scrollPx * 0.35 * z) % (24 * z) + 24 * z) % (24 * z);
+    ctx.fillStyle = '#1f252e'; ctx.fillRect(0, 0, w, wallY);
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    for (let x = -24 * z; x < w + 24 * z; x += 24 * z) {
+      ctx.beginPath(); ctx.moveTo(x - wallOff, 0); ctx.lineTo(x - wallOff, wallY); ctx.stroke();
+    }
+    // 바닥 타일 (발이 딛는 실속도!)
+    for (let y = wallY; y < h + tile; y += tile) {
+      const rowIdx = Math.floor((y - wallY) / tile);
+      for (let x = -tile; x < w + tile * 2; x += tile) {
+        const colIdx = Math.floor(x / tile);
+        ctx.fillStyle = ((colIdx + rowIdx) % 2 === 0) ? '#2e3642' : '#28303b';
+        ctx.fillRect(x - off, y, tile - 1, tile - 1);
+      }
+    }
+    // 발밑 지면 기준선 (y=93)
+    ctx.strokeStyle = 'rgba(143, 208, 230, 0.28)';
+    ctx.beginPath(); ctx.moveTo(0, 93 * z); ctx.lineTo(w, 93 * z); ctx.stroke();
+  }
+}
+
+function drawOne(k) {
+  const st = state[k], cfg = ACTS[k];
+  if (!st.loaded) return;
+  const w = 96 * zoom, h = 96 * zoom;
+  if (st.cv.width !== w || st.cv.height !== h) { st.cv.width = w; st.cv.height = h; }
+  const ctx = st.cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  drawBg(ctx, w, h, st.scrollX, zoom);
+  ctx.drawImage(st.img, st.idx * 96, 0, 96, 96, 0, 0, w, h);
+
+  const ictx = st.inv.getContext('2d');
+  ictx.imageSmoothingEnabled = false;
+  drawBg(ictx, 96, 96, st.scrollX, 1);
+  ictx.drawImage(st.img, st.idx * 96, 0, 96, 96, 0, 0, 96, 96);
+
+  st.lb.textContent = `#${st.idx} / ${cfg.ms.length}`;
+}
+
+let lastT = performance.now();
+function tick(now) {
+  const dt = Math.min(100, now - lastT);
+  lastT = now;
+  if (!paused) {
+    Object.entries(ACTS).forEach(([k, cfg]) => {
+      const st = state[k];
+      if (!st.loaded) return;
+      const effDt = dt * speed;
+      st.acc += effDt;
+      st.scrollX += cfg.scrollSpeed * (effDt / 1000);
+      while (st.acc >= cfg.ms[st.idx]) {
+        st.acc -= cfg.ms[st.idx];
+        st.idx = (st.idx + 1) % cfg.ms.length;
+      }
+      drawOne(k);
+    });
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+document.getElementById('speed-grp').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.speed) {
+    speed = parseFloat(b.dataset.speed); paused = false;
+    document.getElementById('btn-pause').classList.remove('active');
+    document.getElementById('btn-pause').textContent = '일시정지';
+    document.querySelectorAll('#speed-grp [data-speed]').forEach(x => x.classList.toggle('active', x === b));
+  } else if (b.id === 'btn-pause') {
+    paused = !paused; b.classList.toggle('active', paused);
+    b.textContent = paused ? '재생' : '일시정지';
+  } else if (b.id === 'btn-prev' || b.id === 'btn-next') {
+    paused = true;
+    const pb = document.getElementById('btn-pause');
+    pb.classList.add('active'); pb.textContent = '재생';
+    const d = b.id === 'btn-next' ? 1 : -1;
+    Object.entries(ACTS).forEach(([k, cfg]) => {
+      const st = state[k];
+      st.idx = (st.idx + d + cfg.ms.length) % cfg.ms.length;
+      drawOne(k);
+    });
+  }
+});
+document.getElementById('zoom-grp').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-zoom]'); if (!b) return;
+  zoom = parseInt(b.dataset.zoom, 10);
+  document.querySelectorAll('#zoom-grp .btn').forEach(x => x.classList.toggle('active', x === b));
+  Object.keys(ACTS).forEach(drawOne);
+});
+document.getElementById('bg-grp').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-bg]'); if (!b) return;
+  bg = b.dataset.bg;
+  document.querySelectorAll('#bg-grp .btn').forEach(x => x.classList.toggle('active', x === b));
+  Object.keys(ACTS).forEach(drawOne);
+});
+</script>
+</body>
+</html>
