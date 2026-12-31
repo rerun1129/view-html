@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>플레이어 우측(3/4) 모션 v4 — 레퍼런스 기반 전신 협응 · 몸통 회선 · 옷 주름 전면 재제작</title>
+<title>플레이어 우측(3/4) 모션 v5 (2026-12-31 14:27) — Idle · Walk · Run</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -13,19 +13,28 @@
     word-break: keep-all; color-scheme: dark;
   }
   main { max-width: 1320px; margin: auto; padding: 20px 16px 76px; }
-  .nav { margin-bottom: 10px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .nav { margin-bottom: 10px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .nav a { color: #8fd0e6; text-decoration: none; }
   .nav a:hover { text-decoration: underline; }
+  .stamp {
+    margin-left: auto; font-size: 12.5px; color: #93c5fd;
+    background: #1e293b; border: 1px solid #334155; border-radius: 6px;
+    padding: 2px 9px; font-family: ui-monospace, Consolas, monospace;
+  }
   h1 { font-size: 23px; margin: 4px 0 6px; }
   h2 { font-size: 18px; margin: 34px 0 10px; padding-top: 16px; border-top: 1px solid #2b3444; }
   h3 { font-size: 15px; margin: 18px 0 8px; color: #cbd5e1; }
   .lead { color: #a3b1c4; margin: 0 0 14px; max-width: 78em; font-size: 14px; }
   .changelog {
     background: #1a2130; border: 1px solid #2e3b52; border-radius: 10px;
-    padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; color: #cbd6e6;
+    padding: 12px 16px; margin-bottom: 12px; font-size: 13.5px; color: #cbd6e6;
   }
-  .changelog ul { margin: 6px 0 0; padding-left: 18px; }
-  .changelog li { margin: 3px 0; }
+  .warnbox {
+    background: #231d19; border: 1px solid #574131; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; color: #e7d8cc;
+  }
+  .changelog ul, .warnbox ul { margin: 6px 0 0; padding-left: 18px; }
+  .changelog li, .warnbox li { margin: 3px 0; }
   .toolbar {
     position: sticky; top: 8px; z-index: 20;
     display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
@@ -99,19 +108,27 @@
     <a href="../">← 게임 시안 목록</a>
     <a href="../player-front-motions/">← 앞 판 (정면 아래 걷기 v1)</a>
     <a href="../player-s3-c-expressions/">← 앞 판 (E1 흰자 제거 &amp; 감정 표현 9종)</a>
+    <span class="stamp">업로드: 2026-12-31 14:27 KST · v5</span>
   </div>
-  <h1>플레이어 우측(3/4) 모션 — Idle · Walk · Run (v4 레퍼런스 기반 전면 재제작)</h1>
+  <h1>플레이어 우측(3/4) 모션 — Idle · Walk · Run (v5 · 2026-12-31 14:27)</h1>
   <p class="lead">
-    <strong>참고 레퍼런스:</strong> Richard Williams <em>The Animator's Survival Kit</em> · Preston Blair <em>Cartoon Animation</em> · Saint11 3/4 픽셀아트 보행/호흡 가이드 · <em>River City Girls / Scott Pilgrim</em> 스트리트웨어 걷기 vs 달리기 자세 대비를 바탕으로 관절 인형 방식과 민짜 원통 파츠를 전면 폐기하고 다시 제작했습니다. 바닥 스크롤은 디딘 발 실속도(<code>walk 33.5px/s</code> · <code>run 132.0px/s</code>)와 1:1 매칭됩니다.
+    v4의 4x 초근접 자체 평가에서 잡아낸 7가지 결함(몸통 픽셀 끓음·Idle 정지 구간·Run 팔 텔레포트·거북목 괴리·카고 바지 과팽창·Walk 앞팔/뒤발)을 수정하고, 2차 4x 초근접 검수에서 발견한 3가지 잔여 결함까지 내부 폴리싱한 판입니다. 바닥 스크롤은 디딘 발 실속도(<code>walk 33.5px/s</code> · <code>run 132.0px/s</code>)와 1:1 매칭됩니다.
   </p>
   <div class="changelog">
-    <strong>v3 → v4 전면 재설계 핵심</strong>
+    <strong>v4 → v5 수정 내역 (자체 평가 7건 + 2차 검수 3건 반영)</strong>
     <ul>
-      <li><strong>IDLE 목 늘어남 0px 수정</strong>: 전 4프레임에서 <code>head_dy == body_dy</code>로 고정해 들숨(<code>#1</code> 몸·머리 상승 → <code>#2</code> 팔 정점)과 날숨(<code>#3</code> 머리·몸 동시 하강 + 앞가슴 미세 이완) 모두 목이 늘어나지 않습니다.</li>
-      <li><strong>관절 인형 탈피 — 진짜 3D 몸통 역회선 &amp; 목 소켓 강체 접합</strong>: 원통 표면 역회선(<code>walk ±11°</code> · <code>run ±19.6°</code>)으로 팔 스윙에 맞춰 가슴·어깨·지퍼·등판이 함께 돌아가고(끊김 없는 연속 지퍼 복원), 머리는 변형된 몸통의 실제 목 소켓에 0px 안착합니다.</li>
-      <li><strong>WALK 1px 부드러운 파동</strong>: 머리 높이가 <code>[6, 7, 6, 5, 6, 7, 6, 5]</code> 정확히 1px 대칭 사인파로 흐르며 목이 톡톡 튀지 않고, 몸통 앞 팔 경계에 정본 외곽톤을 넣어 입체 분리했습니다.</li>
-      <li><strong>RUN "빨리 걷기" 완전 탈피 → 진짜 질주</strong>: 공격적 전경(<code>16.5~20.5°</code>, 걷기 대비 머리 전진 <code>+4.5px</code>) + 격렬한 흉곽 회선(<code>±19.6°</code>) + 45° 뒷다리 풀 익스텐션 Push-Off + 양발 완전 체공(<code>4.7px</code> 넓은 가위 실루엣) + <code>100°</code> 역동적 팔 스윙 + 2px 대칭 포물선(<code>[9,11,9,7,...]</code>).</li>
-      <li><strong>움직이는 파츠 정본 디테일 복원</strong>: 정본 <code>raw arm/leg</code> 실측 그대로 오버핏 후드 소매(블루종 팽창·3단 세이지 주름·3px 시보리·먼 팔 크림 하이라이트)와 카고/조거 바지(포켓 돌출·무릎 반사광·발목 풀링 3단 계단 주름·아킬레스건 브리지·수작업 5포즈 스니커즈)를 살렸습니다.</li>
+      <li><strong>몸통 픽셀 끓음 3배 감소</strong>: 매 프레임 최근접 회전·왜곡을 폐기하고, 고정 기울기(<code>walk 0°</code> 정본 무손실 / <code>run 17°</code> 단일 베이스) 위 <strong>클린 3키 몸통(열림·중립·닫힘)</strong>을 사용해 인접장 색상 변화율을 <code>walk 45.8% → 12.9%</code>, <code>run 52.4% → 17.8%</code>로 낮췄습니다.</li>
+      <li><strong>IDLE 4박자 균일 호흡</strong>: <code>0 → -1(들숨) → 0(전환) → +1(날숨 침잠)</code> 대칭 사인파로 1.1초 멈춤 구간을 제거하고(장간 변화 <code>876~927px</code>), 전 프레임 목·어깨·팔 일체(목 늘어남 <code>0px</code>) + 정강이 하단·신발(<code>y≥76</code>) 고정.</li>
+      <li><strong>RUN 등속 호 팔 스윙 &amp; 목/모자 정합</strong>: 비선형 <code>r_l</code> 폭주를 없애 오른손목 최대 장당 이동을 <code>16.6px → 12.9px</code>로 완화했고, 단일 <code>17°</code> 전경 + 둥근 후드 모자 상단 라운딩으로 거북목·일자 컷 느낌을 정리했습니다.</li>
+      <li><strong>카고 바지 정본 비율 회복 &amp; Walk 앞팔/뒤발 정리</strong>: 정강이·발목 과팽창(장화 느낌)을 걷어내고 슬림 테이퍼+신발 위 1px 풀링만 남겼으며, 바닥 수평 접지 <code>toe_off</code> 스니커즈와 편안한 Walk 팔꿈치(<code>6~26°</code>)로 다듬었습니다.</li>
+    </ul>
+  </div>
+  <div class="warnbox">
+    <strong>발행 전 2차 4x 초근접 자체 평가 (아직 남아 있는 미세 한계)</strong>
+    <ul>
+      <li><strong>Run 앞/뒤 오른팔 시각 길이 차이</strong>: <code>#0·#7</code> 뒤 스윙은 등 뒤 허공으로 길어 보이는 반면, <code>#3·#4</code> 앞 드라이브는 3/4 원근 단축으로 소매가 다소 짧게 보일 수 있습니다.</li>
+      <li><strong>Run 중앙 통과 구간 팔 속도감</strong>: 8프레임(55ms) 안에 <code>86°</code> 큰 팔 스윙을 담다 보니 중앙 통과(<code>#1→#2→#3</code>, <code>12.7~12.9px</code>)가 끝단(<code>4.1px</code>)보다 약 3배 빨라 1/3x 슬로우에서는 성큼 넘어가는 느낌이 남을 수 있습니다.</li>
+      <li><strong>Idle <code>#3</code> 허벅지 1px 압축 &amp; Walk <code>#4·#5</code> 앞손 위치</strong>: Idle 날숨 침잠 시 신발 고정 때문에 4x 확대에서 허벅지 상단 1줄이 1px 눌리고, Walk 앞손 주먹은 3/4 구조상 허리선 앞을 스쳐 지나갑니다.</li>
     </ul>
   </div>
 
@@ -150,8 +167,8 @@
         <div class="frame-pill" id="lb-idle">#0 / 4</div>
       </div>
       <div class="meta">
-        <div class="title-row"><span class="code code-keep">IDLE</span><span class="title">서기 · 호흡 루프 (4장 · 2.0초 · 목·몸 일체)</span></div>
-        <div class="sub">640·340·560·460ms · 전 프레임 <code>head_dy == body_dy</code>(목 늘어남 0px) · #1 몸·머리 상승 → #2 팔 정점 → #3 동시 하강 · 시보리 끈 제거</div>
+        <div class="title-row"><span class="code code-keep">IDLE</span><span class="title">서기 · 4박자 호흡 (4장 · 2.0초)</span></div>
+        <div class="sub">560·440·460·540ms · <code>0→-1→0→+1</code> 균일 사인파 · 전 프레임 목·어깨·팔 일체(목 늘어남 0px) · 신발/정강이 하단 고정</div>
         <div class="foot">
           <span>96×96 × 4</span>
           <span class="dl-grp">
@@ -170,7 +187,7 @@
       </div>
       <div class="meta">
         <div class="title-row"><span class="code">WALK →</span><span class="title">우측 3/4 걷기 (8장 · 0.72초 · 90ms)</span></div>
-        <div class="sub">1px 대칭 사인파(<code>[6,7,6,5,...]</code>) · 흉곽 <code>±11°</code> 역회선(지퍼·어깨 연동) · 전경 <code>4~6°</code> · 오버핏 소매·카고 주름 복원 · 교차 -0.97</div>
+        <div class="sub">정본 0° 무손실 클린 3키 몸통(끓음 12.9%) · 1px 대칭 사인파 · 슬림 카고 바지 · 수평 접지 <code>toe_off</code> · 팔꿈치 <code>6~26°</code></div>
         <div class="foot">
           <span>96×96 × 8</span>
           <span class="dl-grp">
@@ -189,7 +206,7 @@
       </div>
       <div class="meta">
         <div class="title-row"><span class="code">RUN →</span><span class="title">우측 3/4 질주 (8장 · 0.44초 · 55ms)</span></div>
-        <div class="sub">공격적 전경 <code>16.5~20.5°</code> · 흉곽 <code>±19.6°</code> 격렬한 역회선 · 45° Push-Off + 양발 체공 <code>4.7px</code> · <code>100°</code> 역동적 팔 휘저음 · 오버핏/카고 주름</div>
+        <div class="sub">고정 <code>17°</code> 스프린트 클린 3키 몸통(끓음 17.8%) · 등속 호 <code>86°</code> 팔 스윙(최대 <code>12.9px</code>) · 45° Push-Off + 체공 <code>4.5px</code></div>
         <div class="foot">
           <span>96×96 × 8</span>
           <span class="dl-grp">
@@ -201,46 +218,46 @@
     </article>
   </div>
 
-  <h2>2. 아트 5갈래 + 전신 협응·재발 방지 자동 감사 결과 (틀림 0건)</h2>
+  <h2>2. 아트 5갈래 + 몸통 끓음·텔레포트·재발 방지 자동 감사 결과 (틀림 0건)</h2>
   <div class="panel">
     <table>
       <thead>
         <tr><th>갈래</th><th>검증 항목</th><th>실측 결과</th><th>판정</th></tr>
       </thead>
       <tbody>
-        <tr><td>1. Idle 목 일체화</td><td>전 프레임 목 늘어남(<code>head_dy &lt; body_dy</code>) · 정본 보존</td><td>목 늘어남 <code>0장</code> · 끈 영역 외 정본 오차 <code>0px</code> · 하체 고정</td><td class="ok">[맞음]</td></tr>
-        <tr><td>1. Walk vs Run 차별</td><td>전경 각도 · 흉곽 역회선 · 머리 전진 대비</td><td><code>walk 4~6° / ±11°</code> vs <code>run 16.5~20.5° / ±19.6°</code> · 머리 전진 차 <code>+4.5px</code></td><td class="ok">[맞음]</td></tr>
-        <tr><td>1. 운동 역학</td><td>3D 마디 길이 · 팔다리 교차 · 수직 파동 · 체공</td><td>편차 <code>0.0000px</code> · <code>walk [6,7,6,5]</code>(1px파) · <code>run [9,11,9,7]</code>(2px파) · 체공 <code>4.7px</code> 2장</td><td class="ok">[맞음]</td></tr>
-        <tr><td>2. 재발 방지</td><td>신발–아킬레스건 연속성 · 등–엉덩이 단차 · 지퍼 연속성</td><td>전 프레임 발목 폭 <code>≥5px</code> · 허리–엉덩이 단차 <code>≤2px</code> · 벡터 지퍼 끊김 <code>0px</code></td><td class="ok">[맞음]</td></tr>
-        <tr><td>3~5. 실루엣·광원</td><td>단일 덩어리 · 상체 구멍 · 깊이 휘도 · 손상 대조군 4종</td><td>덩어리 <code>1</code> · 구멍 <code>0px</code> · 휘도 차 <code>walk 19~50 / run 23~49</code> · 대조군 4종 검출</td><td class="ok">[맞음]</td></tr>
+        <tr><td>1. Idle 호흡</td><td>목 늘어남 0px · 4박자 균일 변화 · 신발 고정</td><td><code>head_dy == body_dy</code> · 장간 변경 <code>[876,877,926,927]px</code> · <code>y≥76</code> 고정</td><td class="ok">[맞음]</td></tr>
+        <tr><td>1. Walk vs Run</td><td>전경 차별화 · 머리 궤적 · 손목 최대 점프</td><td>머리 전진 차 <code>+7.0px</code> · <code>walk [6,7,6,5] / run [8,9,8,7]</code>(1px) · 최대 점프 <code>7.3 / 12.9px</code></td><td class="ok">[맞음]</td></tr>
+        <tr><td>2. 픽셀 끓음</td><td>정렬 몸통 인접장 색상 변화율 (목표 ≤20%)</td><td><code>walk 12.9%</code> (v4 45.8%) · <code>run 17.8%</code> (v4 52.4%)</td><td class="ok">[맞음]</td></tr>
+        <tr><td>2. 재발 방지</td><td>신발–아킬레스건 연속성 · 등–엉덩이 단차 · 체공</td><td>발목 폭 <code>≥5px</code> · 허리–엉덩이 단차 <code>≤2px</code> · 양발 체공 <code>4.5px</code> 2장(<code>#3·#7</code>)</td><td class="ok">[맞음]</td></tr>
+        <tr><td>3~5. 실루엣·광원</td><td>단일 덩어리 · 상체 구멍 · 깊이 휘도 · 손상 대조군 4종</td><td>덩어리 <code>1</code> · 구멍 <code>0px</code> · 휘도 차 <code>walk 31~45 / run 15~48</code> · 대조군 4종 검출</td><td class="ok">[맞음]</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>3. 1·2갈래 — 우측 3/4 전신 협응 3D 뼈대 GIF (1/3 속도) &amp; 수작업 신발 5포즈</h2>
   <div class="gif-grid" style="margin-bottom:14px;">
-    <div class="gif-card"><img src="skel-walk-slow.gif?v=4" alt="우측 walk 뼈대"><div class="gif-cap">WALK 3D 뼈대 v4 (전경 4~6° · 흉곽 ±11° 역회선 · 1px 대칭 파동)</div></div>
-    <div class="gif-card"><img src="skel-run-slow.gif?v=4" alt="우측 run 뼈대"><div class="gif-cap">RUN 3D 뼈대 v4 (전경 16.5~20.5° · 흉곽 ±19.6° 역회선 · 45° Push-Off · 양발 체공 4.7px)</div></div>
+    <div class="gif-card"><img src="skel-walk-slow.gif?v=5" alt="우측 walk 뼈대"><div class="gif-cap">WALK 3D 뼈대 v5 (정본 0° 무손실 3키 · 팔꿈치 6~26° · 1px 대칭파)</div></div>
+    <div class="gif-card"><img src="skel-run-slow.gif?v=5" alt="우측 run 뼈대"><div class="gif-cap">RUN 3D 뼈대 v5 (고정 17° 스프린트 3키 · 등속 호 86° 팔 · 양발 체공 4.5px)</div></div>
   </div>
-  <div class="panel"><img src="shoe-5poses.png?v=4" alt="수작업 우향 스니커즈 5포즈"></div>
+  <div class="panel"><img src="shoe-5poses.png?v=5" alt="수작업 우향 스니커즈 5포즈"></div>
 
   <h2>4. 전체 프레임 검수 스트립 (어두운 3x · 밝은 3x · 뼈대 겹침)</h2>
   <h3>WALK → (8장 · 720ms)</h3>
-  <div class="panel"><img src="strip-walk.png?v=4" alt="우측 walk 검수 스트립"></div>
+  <div class="panel"><img src="strip-walk.png?v=5" alt="우측 walk 검수 스트립"></div>
   <h3>RUN → (8장 · 440ms)</h3>
-  <div class="panel"><img src="strip-run.png?v=4" alt="우측 run 검수 스트립"></div>
+  <div class="panel"><img src="strip-run.png?v=5" alt="우측 run 검수 스트립"></div>
   <h3>IDLE (4장 · 2000ms)</h3>
-  <div class="panel"><img src="strip-idle.png?v=4" alt="idle 검수 스트립"></div>
+  <div class="panel"><img src="strip-idle.png?v=5" alt="idle 검수 스트립"></div>
 
   <h2>5. 5갈래 — 광원(휘도) 판</h2>
-  <div class="panel" style="margin-bottom:10px;"><img src="lum-walk.png?v=4" alt="walk 휘도 판"></div>
-  <div class="panel"><img src="lum-run.png?v=4" alt="run 휘도 판"></div>
+  <div class="panel" style="margin-bottom:10px;"><img src="lum-walk.png?v=5" alt="walk 휘도 판"></div>
+  <div class="panel"><img src="lum-run.png?v=5" alt="run 휘도 판"></div>
 </main>
 <script>
 const ACTS = {
-  idle: { src: 'player-idle-sheet.png?v=4', ms: [640, 340, 560, 460], scrollSpeed: 0 },
-  walk: { src: 'player-walk-sheet.png?v=4', ms: [90,90,90,90,90,90,90,90], scrollSpeed: 33.5 },
-  run:  { src: 'player-run-sheet.png?v=4',  ms: [55,55,55,55,55,55,55,55], scrollSpeed: 132.0 },
+  idle: { src: 'player-idle-sheet.png?v=5', ms: [560, 440, 460, 540], scrollSpeed: 0 },
+  walk: { src: 'player-walk-sheet.png?v=5', ms: [90,90,90,90,90,90,90,90], scrollSpeed: 33.5 },
+  run:  { src: 'player-run-sheet.png?v=5',  ms: [55,55,55,55,55,55,55,55], scrollSpeed: 132.0 },
 };
 let speed = 1.0, zoom = 3, bg = 'tile', paused = false;
 const state = {};
