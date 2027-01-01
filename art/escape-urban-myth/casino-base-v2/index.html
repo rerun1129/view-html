@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>카지노 네 층의 바탕 v2 — 대형 카지노, 올라갈수록 어긋난다</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#2b2f33;color:#e8eaee;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}main{max-width:1400px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:26px 0 6px;font-weight:600}a{color:#7fd6e6}small,time{color:#a4abb5}p{white-space:pre-line}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:#4a5054;border-radius:6px}
+button,.open{font:inherit;display:inline-block;background:#3a4149;color:#e8eaee;border:1px solid #56606b;border-radius:6px;padding:5px 12px;margin:0 6px 6px 0;text-decoration:none;cursor:pointer}
+button.on,.open{background:#2f8fa6;border-color:#6fd3e4}li{margin:7px 0}ul{padding-left:18px}</style></head><body><main><small><a href="../../">시안 목록</a></small><h1>카지노 네 층의 바탕 v2 — 대형 카지노, 올라갈수록 어긋난다</h1><time>2027-01-01 11:41</time><p>1 1층 중앙 홀. 2 네 층 나란히 — 왼쪽 위부터 1 · 2 · 3 · 4층.
+3 2층 — 하나씩 걸린다. 칩이 탁자 위에 떠 있고, 샹들리에가 비스듬하고, 기둥 그림자가 빛 쪽으로 눕고, 바닥의 줄이 살짝 돈다.
+4 3층 — 드러내 놓고 틀리다. 간판은 GO · BACK 만 남고, 샹들리에가 거꾸로 서고, 기둥이 끊겨 떠 있고, 의자 다리가 사람보다 길고, 전구의 빛이 녹아 흐른다.
+5 4층 — 법칙이 없다. 바닥과 기둥이 가운데로 빨려들고, 아치가 끝없이 되풀이된다.
+6 1층 전체 — 슬롯머신과 룰렛만 세웠고 나머지 집기는 아직 없다. 7 구조도 — 놀거리가 설 자리.</p><h2>1-hall</h2><a href="01.png"><img id="m0" src="01.png" data-src="01.png" width="1920" height="1080" loading="lazy" alt="1-hall"></a><h2>2-four-floors</h2><a href="02.png"><img id="m1" src="02.png" data-src="02.png" width="1930" height="1090" loading="lazy" alt="2-four-floors"></a><h2>3-second</h2><a href="03.png"><img id="m2" src="03.png" data-src="03.png" width="1920" height="1080" loading="lazy" alt="3-second"></a><h2>4-third</h2><a href="04.png"><img id="m3" src="04.png" data-src="04.png" width="1920" height="1080" loading="lazy" alt="4-third"></a><h2>5-fourth</h2><a href="05.png"><img id="m4" src="05.png" data-src="05.png" width="1920" height="1080" loading="lazy" alt="5-fourth"></a><h2>6-whole-first-floor</h2><a href="06.png"><img id="m5" src="06.png" data-src="06.png" width="2880" height="1620" loading="lazy" alt="6-whole-first-floor"></a><h2>7-plan</h2><a href="07.png"><img id="m6" src="07.png" data-src="07.png" width="1768" height="1106" loading="lazy" alt="7-plan"></a></main><script>
+const kept={};async function run(id,k){const im=document.getElementById(id);if(!kept[id])kept[id]=await(await fetch(im.dataset.src)).arrayBuffer();
+const b=new Uint8Array(kept[id].slice(0)),v=new DataView(b.buffer);for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true);
+if(String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3])==="ANMF"){const q=p+8+12,t=Math.round((b[q]|b[q+1]<<8|b[q+2]<<16)*k);b[q]=t&255;b[q+1]=t>>8&255;b[q+2]=t>>16&255}p+=8+n+(n&1)}
+if(im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(new Blob([b],{type:"image/webp"}));
+for(const e of document.querySelectorAll(`[data-of="${id}"]`))e.className=+e.dataset.k===k?"on":""}
+document.onclick=e=>{const d=e.target.dataset;if(d.of)run(d.of,+d.k)}</script></body></html>
