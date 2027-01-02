@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>옆모습에서 고친 셋 — 2번 이마 · 5번 스페이드 · 8번 가면 (직전 시안과 견줌)</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#2b2f33;color:#e8eaee;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}main{max-width:1400px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:26px 0 6px;font-weight:600}a{color:#7fd6e6}small,time{color:#a4abb5}p{white-space:pre-line}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:#4a5054;border-radius:6px}
+button,.open{font:inherit;display:inline-block;background:#3a4149;color:#e8eaee;border:1px solid #56606b;border-radius:6px;padding:5px 12px;margin:0 6px 6px 0;text-decoration:none;cursor:pointer}
+button.on,.open{background:#2f8fa6;border-color:#6fd3e4}li{margin:7px 0}ul{padding-left:18px}</style></head><body><main><small><a href="../../../">시안 목록</a></small><h1>옆모습에서 고친 셋 — 2번 이마 · 5번 스페이드 · 8번 가면 (직전 시안과 견줌)</h1><time>2027-01-02 09:36</time><p>볼 것: 2번의 앞머리가 이마와 맞는지 · 5번이 옆에서도 스페이드 가면으로 보이는지 · 8번의 가면.
+분홍이 직전 시안에서 바뀐 점이다. 나머지 스물하나는 한 점도 바뀌지 않았다. 옷은 색만 바꾼 임시 몸이다.</p><h2>0. 게임 화면 1층 - 모두 옆을 본다</h2><a href="01.png"><img id="m0" src="01.png" data-src="01.png" width="1120" height="640" loading="lazy" alt="0. 게임 화면 1층 - 모두 옆을 본다"></a><h2>1. 고친 셋 - 직전 시안 · 새 판 · 바뀐 점</h2><a href="02.png"><img id="m1" src="02.png" data-src="02.png" width="940" height="1164" loading="lazy" alt="1. 고친 셋 - 직전 시안 · 새 판 · 바뀐 점"></a><h2>2. 스물넷의 옆모습 - 지금 판</h2><a href="03.png"><img id="m2" src="03.png" data-src="03.png" width="936" height="968" loading="lazy" alt="2. 스물넷의 옆모습 - 지금 판"></a></main><script>
+const kept={};async function run(id,k){const im=document.getElementById(id);if(!kept[id])kept[id]=await(await fetch(im.dataset.src)).arrayBuffer();
+const b=new Uint8Array(kept[id].slice(0)),v=new DataView(b.buffer);for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true);
+if(String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3])==="ANMF"){const q=p+8+12,t=Math.round((b[q]|b[q+1]<<8|b[q+2]<<16)*k);b[q]=t&255;b[q+1]=t>>8&255;b[q+2]=t>>16&255}p+=8+n+(n&1)}
+if(im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(new Blob([b],{type:"image/webp"}));
+for(const e of document.querySelectorAll(`[data-of="${id}"]`))e.className=+e.dataset.k===k?"on":""}
+document.onclick=e=>{const d=e.target.dataset;if(d.of)run(d.of,+d.k)}</script></body></html>
